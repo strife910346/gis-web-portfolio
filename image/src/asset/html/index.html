@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>test</title>
+    <!-- JQ -->
+    <script src="https://code.jquery.com/jquery-3.6.3.min.js"
+        integrity="sha256-pvPw+upLPUjgMXY0G+8O0xUf+/Im1MZjXxxgOcBQBXU=" crossorigin="anonymous"></script>
+    <!-- BS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <!-- axios -->
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <!-- 網頁js -->
+    <script src="/js/image_upload.js"></script>
+    <style>
+        .code {
+            font-family: Inconsolata, sans-serif;
+        }
+
+        html {
+            overflow: -moz-scrollbars-vertical;
+            overflow-y: scroll;
+        }
+
+        .container {
+            padding: 10px;
+            width: 80%;
+            max-width: none;
+        }
+
+        th {
+            background-color: #d9edf7;
+        }
+
+        tr:nth-child(even) {
+            background-color: #dff0d8;
+        }
+
+        tr:nth-child(odd) {
+            background-color: #fcf8e3;
+        }
+
+        .card {
+            margin-bottom: 20px;
+        }
+
+        img {
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>index-map transform</h1>
+        <div class="card" id="inputImg">
+            <div class="card-header bg-info bg-gradient">上傳圖片</div>
+            <input type="file" id="index_map" data-target="index_map" accept="image/*" accept=".png, .jpg, .jpeg" />
+        </div>
+        <div class="card">
+            <div class="card-header bg-info bg-gradient">結果</div>
+            <div class="card-body">
+                <div id="transResult"></div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

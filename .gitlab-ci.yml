@@ -1,0 +1,26 @@
+stages:
+  - build
+  - deploy
+
+build:
+  stage: build
+  script:
+    - docker pull python
+    - docker build -t dkr.tw/sgis/mapframeidentify image
+    - docker push dkr.tw/sgis/mapframeidentify
+      # 移除build之後產生的none image
+    - docker rmi $(docker images | grep none | awk '{print $3}') || echo 1
+
+  # rules:
+  #   - if: '$deploy == "all" || $deploy == "build"'
+  tags:
+    - sgis-zone101
+
+deploy:
+  stage: deploy
+  script:
+    - bash deploy/deploy.sh
+  #rules:
+  #  - if: '$deploy == "all" || $deploy == "deploy"'
+  tags:
+    - sgis-zone101
