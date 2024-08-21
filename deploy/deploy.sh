@@ -35,7 +35,7 @@ spec:
           service:
             name: ${APP}-service
             port:
-              number: 80
+              number: 20010
 ---
 apiVersion: v1
 kind: Service
@@ -47,8 +47,8 @@ spec:
   ports:
   - name: web
     protocol: TCP
-    port: 80
-    targetPort: 80
+    port: 20010
+    targetPort: 20010
 
   selector:
     app: ${APP}
@@ -77,7 +77,7 @@ spec:
         imagePullPolicy: Always
         image: ${IMG}
         ports:
-        - containerPort: 80
+        - containerPort: 20010
         volumeMounts:
         - name: localtime
           mountPath: /etc/localtime
