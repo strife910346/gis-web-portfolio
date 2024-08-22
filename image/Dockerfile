@@ -1,4 +1,4 @@
-FROM python3
+FROM python
 
 WORKDIR /src
 
@@ -29,7 +29,7 @@ RUN apt-get update && \
     nlohmann-json3-dev \
     ca-certificates
 RUN pip install --upgrade pip
-RUN pip install opencv-python shapely scikit-learn Flask pathlib 
+RUN pip install opencv-python shapely scikit-learn Flask 
 
 COPY src /src
 
