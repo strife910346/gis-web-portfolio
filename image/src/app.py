@@ -54,8 +54,7 @@ def upload_img():
             isAllowedExtensions = allowed_file(file.filename)
             if isAllowedExtensions:
                 file.save(os.path.join(UPLOAD_FOLDER, file.filename))  # 圖片儲存路徑
-                map_frames = map_scanner.get_frames(
-                    file.filename, file.filename)
+                map_frames = map_scanner.get_frames(file.filename, file.filename)
                 return {'states': "success", 'msg': "上傳成功", "img_name": file_names, "map_frames": map_frames}
             else:
                 return {'states': "error", 'msg': "不支援上傳此副檔名", 'name':file_names}
