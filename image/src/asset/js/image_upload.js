@@ -30,7 +30,7 @@ $(() => {
                 },
             }).then((response) => {
                 $('#transResult').empty();
-                console.log(response.data.img_name)
+                console.log(response.data)
                 let imgUrl = '/output/' + response.data.img_name;
                 if ($('#resultImg')) {
                     $('#resultImg').remove();
