@@ -4,6 +4,7 @@ NAMESPACE=tw-sgis
 APP=tw-sgis-mapframeidentify
 URL=mapframeidentify.sgis.tw
 IMG=dkr.tw/sgis/mapframeidentify
+IMGPORT=20010
 
 # mkdir -p /nfs/domains/${APP}/files
 
@@ -35,7 +36,7 @@ spec:
           service:
             name: ${APP}-service
             port:
-              number: 20010
+              number: ${IMGPORT}
 ---
 apiVersion: v1
 kind: Service
@@ -47,8 +48,8 @@ spec:
   ports:
   - name: web
     protocol: TCP
-    port: 20010
-    targetPort: 20010
+    port: ${IMGPORT}
+    targetPort: ${IMGPORT}
 
   selector:
     app: ${APP}
@@ -77,7 +78,7 @@ spec:
         imagePullPolicy: Always
         image: ${IMG}
         ports:
-        - containerPort: 20010
+        - containerPort: ${IMGPORT}
         volumeMounts:
         - name: localtime
           mountPath: /etc/localtime
