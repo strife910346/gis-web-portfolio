@@ -29,7 +29,7 @@ RUN apt-get update && \
     nlohmann-json3-dev \
     ca-certificates
 RUN pip install --upgrade pip
-RUN pip install opencv-python shapely scikit-learn Flask 
+RUN pip install opencv-python shapely scikit-learn Flask matplotlib
 
 COPY src /src
 
