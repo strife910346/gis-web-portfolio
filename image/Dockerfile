@@ -34,5 +34,5 @@ RUN pip install opencv-python shapely scikit-learn Flask
 COPY src /src
 
 CMD (/usr/bin/Xvfb :5 -screen 0 ${RESOLUTION} +extension GLX +extension RANDR &) && \
-    python main.py
+    python app.py
 
