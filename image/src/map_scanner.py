@@ -6,8 +6,8 @@ import statistics
 
 def readpic(picname):
     # 讀取圖片
-    img = cv2.imread('./asset/uploads/' + picname)
-    img2 = cv2.imread('./asset/uploads/' + picname)
+    img = cv2.imread('/uploads/' + picname)
+    img2 = cv2.imread('/uploads/' + picname)
     # img3 = cv2.imread('pic/' + picname + '.jpg')
     # img4 = cv2.imread('pic/' + picname + '.jpg')
     # img5 = cv2.imread('pic/' + picname + '.jpg')
@@ -535,7 +535,7 @@ def inwrite(folder, map_frames, img):
     for i in map_frames:
         frame = np.array([i])
         cv2.drawContours(img, frame, -1, (0, 0, 255), 2)
-    cv2.imwrite('./asset/output/' + folder, img)
+    cv2.imwrite('/output/' + folder, img)
 
 
 def get_frames(picname, folder):
