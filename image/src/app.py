@@ -59,7 +59,7 @@ def upload_img():
             else:
                 return {'states': "error", 'msg': "不支援上傳此副檔名", 'name':file_names}
     except BaseException as e:
-        return {'states': 'error', 'msg': "{}".format(e)}
+        return {'states': 'error', 'msg': "{}".format(e), 'path':SRC_PATH}
 
 
 app.run(host="0.0.0.0", port=20010)
