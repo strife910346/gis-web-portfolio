@@ -40,6 +40,7 @@ def upload_img():
     SRC_PATH = pathlib.Path(__file__).parent.absolute()  # SRC_PATH 值為 '/src'
     # 設定上傳檔案位置，UPLOAD_FOLDER 值為 '/asset/uploads'
     UPLOAD_FOLDER = os.path.join(SRC_PATH, 'asset', 'uploads')
+    folder = UPLOAD_FOLDER
 
     def allowed_file(filename):
         # 檢測檔案格式是否符合設定
@@ -59,7 +60,7 @@ def upload_img():
             else:
                 return {'states': "error", 'msg': "不支援上傳此副檔名", 'name':file_names}
     except BaseException as e:
-        return {'states': 'error', 'msg': "{}".format(e), 'path':SRC_PATH}
+        return {'states': 'error', 'msg': "{}".format(e), 'path':folder}
 
 
 app.run(host="0.0.0.0", port=20010)
