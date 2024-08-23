@@ -19,7 +19,7 @@ import map_scanner
 
 app = Flask(__name__,
             static_folder="asset",  # 靜態檔案的「資料夾」名稱
-            static_url_path="/"  # 靜態檔案的對應網址「路徑」
+            static_url_path="/static"  # 靜態檔案的對應網址「路徑」
             )
 
 
@@ -54,7 +54,7 @@ def upload_img():
             # 如果讀得到圖片的檔名
             isAllowedExtensions = allowed_file(file.filename)
             if isAllowedExtensions:
-                file.save(os.path.join('/asset/uploads/', file.filename))  # 圖片儲存路徑
+                file.save(os.path.join('/static/uploads/', file.filename))  # 圖片儲存路徑
                 # file.save(os.path.join(UPLOAD_FOLDER, file.filename))  # 圖片儲存路徑
                 map_frames = map_scanner.get_frames(file.filename, file.filename)
                 return {'states': "success", 'msg': "上傳成功", "img_name": file_names, "map_frames": map_frames}
