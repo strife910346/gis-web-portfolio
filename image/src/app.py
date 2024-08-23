@@ -56,13 +56,13 @@ def upload_img():
                 # file.save(os.path.join('/uploads', file.filename))  # 圖片儲存路徑
                 file.save(os.path.join(UPLOAD_FOLDER, file.filename))  # 圖片儲存路徑
                 map_frames = map_scanner.get_frames(file.filename, file.filename)
-                return {'states': "success", 'msg': "上傳成功", "img_name": file_names, "map_frames": map_frames}, 200
+                return {'states': "success", 'msg': "上傳成功", "img_name": file_names, "map_frames": map_frames}
             else:
-                return {'states': "error", 'msg': "不支援上傳此副檔名", 'img_name':file_names}, 400
+                return {'states': "error", 'msg': "不支援上傳此副檔名", 'img_name':file_names}
     except BaseException as e:
         isAllowedExtensions = allowed_file(request.files['image'].filename)
         print(isAllowedExtensions)
-        return {'states': 'error', 'msg': "{}".format(e)}, 400
+        return {'states': 'error', 'msg': "{}".format(e)}
 
 
 app.run(host="0.0.0.0", port=20010)
