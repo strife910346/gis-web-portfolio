@@ -12,6 +12,7 @@ from werkzeug.utils import secure_filename
 import threading
 import json
 import pathlib
+from os.path import join, dirname, realpath
 
 # 網格框運算
 import map_scanner
@@ -21,7 +22,6 @@ app = Flask(__name__,
             static_folder="static",  # 靜態檔案的「資料夾」名稱
             static_url_path="/"  # 靜態檔案的對應網址「路徑」
             )
-app.config["UPLOAD_FOLDER"] = "static/uploads/"
 
 @app.route("/")
 def root():
@@ -38,7 +38,8 @@ def upload_img():
     # 取得檔案位置
     SRC_PATH = pathlib.Path(__file__).parent.resolve()  # SRC_PATH 值為 '/src'
     # 設定上傳檔案位置，UPLOAD_FOLDER 值為 '/static/uploads'
-    UPLOAD_FOLDER = os.path.join(SRC_PATH, 'static', 'uploads')
+    # UPLOAD_FOLDER = os.path.join(SRC_PATH, 'static', 'uploads')
+    UPLOAD_FOLDER = join(dirname(realpath(__file__)), 'static/uploads/')
 
     def allowed_file(filename):
         # 檢測檔案格式是否符合設定
@@ -52,8 +53,8 @@ def upload_img():
             # 如果讀得到圖片的檔名
             isAllowedExtensions = allowed_file(file.filename)
             if isAllowedExtensions:
-                file.save(app.config['UPLOAD_FOLDER'] + file.filename)  # 圖片儲存路徑
-                # file.save(os.path.join(UPLOAD_FOLDER, file.filename))  # 圖片儲存路徑
+                # file.save(app.config['UPLOAD_FOLDER'] + file.filename)  # 圖片儲存路徑
+                file.save(os.path.join(UPLOAD_FOLDER, file.filename))  # 圖片儲存路徑
                 map_frames = map_scanner.get_frames(file.filename, file.filename)
                 return {'states': "success", 'msg': "上傳成功", "img_name": file_names, "map_frames": map_frames}
             else:
