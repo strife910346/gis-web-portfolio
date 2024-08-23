@@ -38,8 +38,7 @@ def upload_img():
     # 取得檔案位置
     SRC_PATH = pathlib.Path(__file__).parent.resolve()  # SRC_PATH 值為 '/src'
     # 設定上傳檔案位置，UPLOAD_FOLDER 值為 '/static/uploads'
-    # UPLOAD_FOLDER = os.path.join(SRC_PATH, 'static', 'uploads')
-    UPLOAD_FOLDER = join(dirname(realpath(__file__)), 'static/uploads/')
+    UPLOAD_FOLDER = os.path.join(SRC_PATH, 'static', 'uploads')
 
     def allowed_file(filename):
         # 檢測檔案格式是否符合設定
