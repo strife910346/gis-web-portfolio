@@ -52,15 +52,13 @@ def upload_img():
             # 如果讀得到圖片的檔名
             isAllowedExtensions = allowed_file(file.filename)
             if isAllowedExtensions:
-                file.save('..home/static/uploads' + file.filename)  # 圖片儲存路徑
-                # file.save(os.path.join(UPLOAD_FOLDER, file.filename))  # 圖片儲存路徑
+                # file.save('../static/uploads' + file.filename)  # 圖片儲存路徑
+                file.save(os.path.join(UPLOAD_FOLDER, file.filename))  # 圖片儲存路徑
                 map_frames = map_scanner.get_frames(file.filename, file.filename)
                 return {'states': "success", 'msg': "上傳成功", "img_name": file_names, "map_frames": map_frames}
             else:
                 return {'states': "error", 'msg': "不支援上傳此副檔名", 'img_name':file_names}
     except BaseException as e:
-        isAllowedExtensions = allowed_file(request.files['image'].filename)
-        print(isAllowedExtensions)
         return {'states': 'error', 'msg': "{}".format(e)}
 
 
