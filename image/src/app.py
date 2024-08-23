@@ -18,7 +18,7 @@ import map_scanner
 
 
 app = Flask(__name__,
-            static_folder="asset",  # 靜態檔案的「資料夾」名稱
+            static_folder="static",  # 靜態檔案的「資料夾」名稱
             static_url_path="/"  # 靜態檔案的對應網址「路徑」
             )
 
@@ -26,7 +26,7 @@ app = Flask(__name__,
 @app.route("/")
 def root():
     root = os.path.join(os.path.dirname(
-        os.path.abspath(__file__)), "asset")
+        os.path.abspath(__file__)), "static")
     return send_from_directory(root, "html/index.html")
 
 
@@ -38,8 +38,8 @@ ALLOWED_EXTENSIONS = set(['png', 'jpg', 'jpeg'])
 def upload_img():
     # 取得檔案位置
     SRC_PATH = pathlib.Path(__file__).parent.resolve()  # SRC_PATH 值為 '/src'
-    # 設定上傳檔案位置，UPLOAD_FOLDER 值為 '/asset/uploads'
-    UPLOAD_FOLDER = os.path.join(SRC_PATH, 'asset', 'uploads')
+    # 設定上傳檔案位置，UPLOAD_FOLDER 值為 '/static/uploads'
+    UPLOAD_FOLDER = os.path.join(SRC_PATH, 'static', 'uploads')
 
     def allowed_file(filename):
         # 檢測檔案格式是否符合設定
