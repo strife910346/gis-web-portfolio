@@ -33,6 +33,9 @@ RUN pip install opencv-python shapely scikit-learn Flask matplotlib
 
 COPY src /src
 
+ENV PYTHONUNBUFFERED 1
+
 CMD (/usr/bin/Xvfb :5 -screen 0 ${RESOLUTION} +extension GLX +extension RANDR &) && \
+    mkdir -p /src/static/output && \    
     python app.py
 
