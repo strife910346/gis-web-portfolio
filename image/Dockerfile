@@ -36,6 +36,7 @@ COPY src /src
 ENV PYTHONUNBUFFERED 1
 
 CMD (/usr/bin/Xvfb :5 -screen 0 ${RESOLUTION} +extension GLX +extension RANDR &) && \
-    mkdir -p /src/static/output && \    
+    mkdir -p /src/static/uploads/ && \    
+    mkdir -p /src/static/output/ && \    
     python app.py
 
