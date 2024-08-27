@@ -37,8 +37,9 @@ ALLOWED_EXTENSIONS = set(['png', 'jpg', 'jpeg'])
 def upload_img():
     # 取得檔案位置
     SRC_PATH = pathlib.Path(__file__).parent.resolve()  # SRC_PATH 值為 '/src'
-    # 設定上傳檔案位置，UPLOAD_FOLDER 值為 '/static/uploads'
+    # 設定上傳檔案位置，UPLOAD_FOLDER 值為 '/src/static/uploads'
     UPLOAD_FOLDER = os.path.join(SRC_PATH, 'static', 'uploads')
+    print('UPLOAD_FOLDER', UPLOAD_FOLDER);
 
     def allowed_file(filename):
         # 檢測檔案格式是否符合設定
@@ -53,8 +54,8 @@ def upload_img():
             isAllowedExtensions = allowed_file(file.filename)
             if isAllowedExtensions:
                 # file.save(file.filename)  # 圖片儲存路徑
-                file.save(os.path.join('/uploads/', file.filename))  # 圖片儲存路徑
-                # file.save(os.path.join(UPLOAD_FOLDER, file.filename))  # 圖片儲存路徑
+                # file.save(os.path.join('/uploads/', file.filename))  # 圖片儲存路徑
+                file.save(os.path.join(UPLOAD_FOLDER, file.filename))  # 圖片儲存路徑
                 map_frames = map_scanner.get_frames(file.filename, file.filename)
                 return {'states': "success", 'msg': "上傳成功", "img_name": file_names, "map_frames": map_frames}
             else:
