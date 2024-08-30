@@ -13,9 +13,17 @@
         integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
     <!-- axios -->
     <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <!-- openlayers -->
+    <script src="https://cdn.jsdelivr.net/npm/ol@v10.1.0/dist/ol.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v10.1.0/ol.css">
     <!-- 網頁js -->
     <script src="/js/image_upload.js"></script>
     <style>
+        html,
+        body {
+            height: 100%;
+        }
+
         .code {
             font-family: Inconsolata, sans-serif;
         }
@@ -44,11 +52,19 @@
         }
 
         .card {
+            width: 100%;
             margin-bottom: 20px;
         }
 
         img {
-            width: 100%;
+            width: 50%;
+        }
+
+        .map {
+            /* configure the size of the map */
+            width: 500px;
+            height: 500px;
+            display: none;
         }
     </style>
 </head>
@@ -59,6 +75,8 @@
         <div class="card" id="inputImg">
             <div class="card-header bg-info bg-gradient">上傳圖片</div>
             <input type="file" id="index_map" data-target="index_map" accept="image/*" accept=".png, .jpg, .jpeg" />
+            <div id="map1" class="map"></div>
+            <div id="map2" class="map"></div>
         </div>
         <div class="card">
             <div class="card-header bg-info bg-gradient">結果</div>

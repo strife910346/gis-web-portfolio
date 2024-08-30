@@ -1,4 +1,54 @@
 $(() => {
+    // 地圖
+    var protocol = (window.location.protocol == 'https:' ? 'https:' : 'http:');
+    const extent = [0, 0, 9035, 7239];
+    const projection = new ol.proj.Projection({
+        extent: extent,
+    });
+    var xsource1 = new ol.source.XYZ();
+    var msource0 = new ol.source.Vector();
+    var mlayer0 = new ol.layer.Vector({ source: msource0 });
+    var msource1 = new ol.source.Vector();
+    var mlayer1 = new ol.layer.Vector({ source: msource1 });
+    var map1 = new ol.Map({
+        layers: [
+            new ol.layer.Tile({ //1: Google
+                source: new ol.source.XYZ({
+                    crossOrigin: 'anonymous',
+                    url: protocol + '//mt{0-3}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}',
+                })
+            }),
+            new ol.layer.Tile({
+                source: new ol.source.TileDebug(),
+            }),
+            new ol.layer.Tile({ source: xsource1 }),
+            mlayer1,
+
+        ],
+        target: 'map1',
+        view: new ol.View({
+            //center: ol.proj.transform([120.973882,23.57565],'EPSG:4326','EPSG:3857'),
+            center: ol.proj.fromLonLat([120.5, 23.62]),
+            zoom: 7,
+        }),
+        logo: false,
+        interactions: ol.interaction.defaults.defaults({
+            doubleClickZoom: false,
+        }),
+    });
+
+    // // 圖片操作
+    // const picControl = () => {
+    //     var percent = 50;
+    //     $('#previewImg').bind('mousewheel', (e) => {
+    //         console.log(e);
+    //         if (e.originalEvent.wheelDelta / 120 > 0) {
+    //             percent += 10;
+    //         };
+    //         var percentStr = percent + '%'
+    //         $('#previewImg').width(percentStr);
+    //     })
+    // }
     // 圖片在前面顯示
     const readUrl = (input) => {
         let reader = new FileReader();
@@ -6,18 +56,18 @@ $(() => {
             // console.log(e.target.result);
             if ($('#previewImg')) {
                 $('#previewImg').remove();
-                $('#inputImg').append($('<img id="previewImg"/>').attr('src', e.target.result));
+                $('#inputImg').append($('<img id="previewImg" style="width:50%;"/>').attr('src', e.target.result));
             } else {
-                $('#inputImg').append($('<img id="previewImg"/>').attr('src', e.target.result));
+                $('#inputImg').append($('<img id="previewImg" style="width:50%;"/>').attr('src', e.target.result));
             }
         }
         reader.readAsDataURL(input.files[0]);
+        console.log(input.files[0].name);
     }
     // 資料傳後端
     const get_data = () => {
         $('#index_map').on('change', (e) => {
-            readUrl(e.target);
-            console.log(e.target.files[0]);
+            // readUrl(e.target);
             // 新增 formData，用formData把圖片塞進後端
             // let data = { 'image': e.target.files[0] }
             let data = new FormData();
@@ -29,8 +79,54 @@ $(() => {
                     'Content-Type': 'multipart/form-data',
                 },
             }).then((response) => {
+                // 重置辨識區
                 $('#transResult').empty();
+                // 把圖片投到座標空間上
+                let mapUrl = '/uploads/' + e.target.files[0].name;
+                var xlayer = new ol.layer.Image({
+                    source: new ol.source.ImageStatic({
+                        'crossOrigin': 'anonymous',
+                        'url': mapUrl,
+                        'projection': projection,
+                        'imageExtent': extent,
+                        'imageLoadFunction': function (image, src) {
+                            var request = new XMLHttpRequest();
+                            request.open('GET', src, true);
+                            request.responseType = 'arraybuffer';
+                            request.onload = function () {
+                                var arr = new Uint8Array(request.response);
+                                var raw = arr.reduce((acc, i) => acc += String.fromCharCode.apply(null, [i]), '');
+                                var b64 = btoa(raw);
+                                var dataType = 'jpg';
+                                imageURI = 'data:image/' + dataType + ';base64,' + b64;
+                                image.getImage().src = imageURI;
+                            };
+                            request.send();
+                        }
+                    }),
+                });
+
+                var map2 = new ol.Map({
+                    layers: [
+                        xlayer,
+                        mlayer0,
+                    ],
+                    target: 'map2',
+                    view: new ol.View({
+                        projection: projection,
+                        center: ol.extent.getCenter(extent),
+                        zoom: 0,
+                        maxZoom: 8,
+                    }),
+                    logo: false,
+                    interactions: ol.interaction.defaults.defaults({
+                        doubleClickZoom: false,
+                    }),
+                });
+                $('.map').show()
+
                 console.log(response.data)
+                // 輸出辨識結果
                 let imgUrl = '/output/' + response.data.img_name;
                 if ($('#resultImg')) {
                     $('#resultImg').remove();
