@@ -65,12 +65,13 @@ $(() => {
         console.log(input.files[0].name);
     }
     // 資料傳後端
-    const get_data = () => {
+    const get_data = async () => {
         $('#index_map').on('change', (e) => {
             // readUrl(e.target);
             // 新增 formData，用formData把圖片塞進後端
             // let data = { 'image': e.target.files[0] }
             let data = new FormData();
+            var map2;
             data.append('image', e.target.files[0]);
             // 傳送資料
             $('#transResult').html('<h4>外框辨識中請稍後...</h4>')
@@ -106,7 +107,7 @@ $(() => {
                     }),
                 });
 
-                var map2 = new ol.Map({
+                map2 = new ol.Map({
                     layers: [
                         xlayer,
                         mlayer0,
@@ -134,10 +135,24 @@ $(() => {
                 } else {
                     $('#transResult').append($('<img id="resultImg"/>').attr('src', imgUrl));
                 }
+                // 圖片操作
+                map2.on('click', function (e) {
+                    console.log(e.coordinate);
+
+                    // addMark(1, evt.coordinate);
+                });
             });
         })
     }
     get_data();
+    // 地圖操作
+    map1.on('click', function (e) {
+        console.log(e.coordinate);
+
+        // addMark(0, [evt.coordinate[0], evt.coordinate[1]]);
+    });
+
+
 
 
 })
