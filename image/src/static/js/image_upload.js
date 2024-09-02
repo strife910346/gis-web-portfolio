@@ -65,24 +65,25 @@ $(() => {
         console.log(input.files[0].name);
     }
     // 加入點位資訊
-    let markers = [[], []];
-    const addMark = (mapIdx, coord) => {
-        console.log(coord);
-        let d = markers[(mapIdx + 1) % 2].length - markers[mapIdx].length;
-        if (d == 0 || d == 1) {
-            var marker = new ol.Feature(new ol.geom.Point(coord));
-            markers[mapIdx].push(coord);
-            if (mapIdx == 0)
-                msource0.addFeature(marker);
-            else {
-                msource1.addFeature(marker);
-            }
-        }
-    }
+    // let markers = [[], []];
+    // const addMark = (mapIdx, coord) => {
+    //     console.log(coord);
+    //     let d = markers[(mapIdx + 1) % 2].length - markers[mapIdx].length;
+    //     if (d == 0 || d == 1) {
+    //         var marker = new ol.Feature(new ol.geom.Point(coord));
+    //         markers[mapIdx].push(coord);
+    //         if (mapIdx == 0)
+    //             msource0.addFeature(marker);
+    //         else {
+    //             msource1.addFeature(marker);
+    //         }
+    //     }
+    // }
 
     // 資料傳後端
-    const get_data = async () => {
-        $('#index_map').on('change', (e) => {
+    const get_data = () => {
+        let mapUrl, imgUrl;
+        $('#index_map').on('change', async (e) => {
             // readUrl(e.target);
             // 新增 formData，用formData把圖片塞進後端
             // let data = { 'image': e.target.files[0] }
@@ -91,81 +92,89 @@ $(() => {
             data.append('image', e.target.files[0]);
             // 傳送資料
             $('#transResult').html('<h4>外框辨識中請稍後...</h4>')
-            axios.post('/uploadImg', data, {
-                headers: {
-                    'Content-Type': 'multipart/form-data',
-                },
-            }).then((response) => {
-                // 重置辨識區
-                $('#transResult').empty();
-                // 把圖片投到座標空間上
-                let mapUrl = '/uploads/' + e.target.files[0].name;
-                var xlayer = new ol.layer.Image({
-                    source: new ol.source.ImageStatic({
-                        'crossOrigin': 'anonymous',
-                        'url': mapUrl,
-                        'projection': projection,
-                        'imageExtent': extent,
-                        'imageLoadFunction': function (image, src) {
-                            var request = new XMLHttpRequest();
-                            request.open('GET', src, true);
-                            request.responseType = 'arraybuffer';
-                            request.onload = function () {
-                                var arr = new Uint8Array(request.response);
-                                var raw = arr.reduce((acc, i) => acc += String.fromCharCode.apply(null, [i]), '');
-                                var b64 = btoa(raw);
-                                var dataType = 'jpg';
-                                imageURI = 'data:image/' + dataType + ';base64,' + b64;
-                                image.getImage().src = imageURI;
-                            };
-                            request.send();
+            const transImg = () => {
+                return new Promise((resolve, reject) => {
+                    axios.post('/uploadImg', data, {
+                        headers: {
+                            'Content-Type': 'multipart/form-data',
+                        },
+                    }).then((response) => {
+                        // 重置辨識區
+                        $('#transResult').empty();
+                        // 把圖片投到座標空間上
+                        mapUrl = '/uploads/' + e.target.files[0].name;
+                        console.log(response.data)
+                        // 輸出辨識結果
+                        imgUrl = '/output/' + response.data.img_name;
+                        if ($('#resultImg')) {
+                            $('#resultImg').remove();
+                            $('#transResult').append($('<img id="resultImg"/>').attr('src', imgUrl));
+                        } else {
+                            $('#transResult').append($('<img id="resultImg"/>').attr('src', imgUrl));
                         }
-                    }),
-                });
-
-                map2 = new ol.Map({
-                    layers: [
-                        xlayer,
-                        mlayer0,
-                    ],
-                    target: 'map2',
-                    view: new ol.View({
-                        projection: projection,
-                        center: ol.extent.getCenter(extent),
-                        zoom: 0,
-                        maxZoom: 8,
-                    }),
-                    logo: false,
-                    interactions: ol.interaction.defaults.defaults({
-                        doubleClickZoom: false,
-                    }),
-                });
-                $('.map').show()
-                // 圖片操作
-                map2.on('click', (e) => {
-                    console.log(e.coordinate);
-                    // addMark(1, e.coordinate);
-                });
-                console.log(response.data)
-                // 輸出辨識結果
-                let imgUrl = '/output/' + response.data.img_name;
-                if ($('#resultImg')) {
-                    $('#resultImg').remove();
-                    $('#transResult').append($('<img id="resultImg"/>').attr('src', imgUrl));
-                } else {
-                    $('#transResult').append($('<img id="resultImg"/>').attr('src', imgUrl));
-                }
-                $('#resultImg').on('click', (e) => {
-                    console.log(e);
+                        // $('#resultImg').on('click', (e) => {
+                        //     console.log(e);
+                        // })
+                        resolve();
+                    });
                 })
+            }
+            await transImg();
+            var xlayer = new ol.layer.Image({
+                source: new ol.source.ImageStatic({
+                    'crossOrigin': 'anonymous',
+                    'url': mapUrl,
+                    'projection': projection,
+                    'imageExtent': extent,
+                    'imageLoadFunction': function (image, src) {
+                        var request = new XMLHttpRequest();
+                        request.open('GET', src, true);
+                        request.responseType = 'arraybuffer';
+                        request.onload = function () {
+                            var arr = new Uint8Array(request.response);
+                            var raw = arr.reduce((acc, i) => acc += String.fromCharCode.apply(null, [i]), '');
+                            var b64 = btoa(raw);
+                            var dataType = 'jpg';
+                            imageURI = 'data:image/' + dataType + ';base64,' + b64;
+                            image.getImage().src = imageURI;
+                        };
+                        request.send();
+                    }
+                }),
             });
-        })
+            map2 = new ol.Map({
+                layers: [
+                    xlayer,
+                    mlayer0,
+                ],
+                target: 'map2',
+                view: new ol.View({
+                    projection: projection,
+                    center: ol.extent.getCenter(extent),
+                    zoom: 0,
+                    maxZoom: 8,
+                }),
+                logo: false,
+                interactions: ol.interaction.defaults.defaults({
+                    doubleClickZoom: false,
+                }),
+            });
+            // 顯示地圖
+            $('.map').show();
+            // 圖片操作
+            map2.on('click', (e) => {
+                console.log(e.coordinate);
+                // addMark(1, e.coordinate);
+            });
+            // 地圖操作
+            map1.on('click', (e) => {
+                console.log(e.coordinate);
+                // console.log(mapUrl);
+                // addMark(0, [e.coordinate[0], e.coordinate[1]]);
+            });
+            // console.log(mapUrl, imgUrl);
+        });
     }
     get_data();
-    // 地圖操作
-    map1.on('click', (e) => {
-        console.log(e.coordinate);
-        // addMark(0, [e.coordinate[0], e.coordinate[1]]);
-    });
 })
 
