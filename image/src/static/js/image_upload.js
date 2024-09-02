@@ -64,6 +64,22 @@ $(() => {
         reader.readAsDataURL(input.files[0]);
         console.log(input.files[0].name);
     }
+    // 加入點位資訊
+    let markers = [[], []];
+    const addMark = (mapIdx, coord) => {
+        console.log(coord);
+        let d = markers[(mapIdx + 1) % 2].length - markers[mapIdx].length;
+        if (d == 0 || d == 1) {
+            var marker = new ol.Feature(new ol.geom.Point(coord));
+            markers[mapIdx].push(coord);
+            if (mapIdx == 0)
+                msource0.addFeature(marker);
+            else {
+                msource1.addFeature(marker);
+            }
+        }
+    }
+
     // 資料傳後端
     const get_data = async () => {
         $('#index_map').on('change', (e) => {
@@ -125,7 +141,11 @@ $(() => {
                     }),
                 });
                 $('.map').show()
-
+                // 圖片操作
+                map2.on('click', (e) => {
+                    console.log(e.coordinate);
+                    // addMark(1, e.coordinate);
+                });
                 console.log(response.data)
                 // 輸出辨識結果
                 let imgUrl = '/output/' + response.data.img_name;
@@ -135,25 +155,17 @@ $(() => {
                 } else {
                     $('#transResult').append($('<img id="resultImg"/>').attr('src', imgUrl));
                 }
-                // 圖片操作
-                map2.on('click', function (e) {
-                    console.log(e.coordinate);
-
-                    // addMark(1, evt.coordinate);
-                });
+                $('#resultImg').on('click', (e) => {
+                    console.log(e);
+                })
             });
         })
     }
     get_data();
     // 地圖操作
-    map1.on('click', function (e) {
+    map1.on('click', (e) => {
         console.log(e.coordinate);
-
-        // addMark(0, [evt.coordinate[0], evt.coordinate[1]]);
+        // addMark(0, [e.coordinate[0], e.coordinate[1]]);
     });
-
-
-
-
 })
 
