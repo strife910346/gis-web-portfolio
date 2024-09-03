@@ -37,6 +37,8 @@ $(() => {
         }),
     });
 
+
+
     // // 圖片操作
     // const picControl = () => {
     //     var percent = 50;
@@ -80,6 +82,32 @@ $(() => {
     //     }
     // }
 
+    // 彈出視窗介面
+    $("#dialog").dialog({
+        autoOpen: false,
+        width: 250,
+        buttons: {
+            "送出": () => {
+                let picXY = $("#dialog").data('picXY');
+                let picPointLocation = $("#dialog").data('picPointLocation');
+                let lnglat = $("#dialog").data('lnglat');
+                picPointLocation.push(picXY);
+                console.log(picPointLocation);
+                let lng = $('#lng').val();
+                let lat = $('#lat').val();
+                lnglat.push([lng, lat])
+                console.log(lnglat);
+                $('#lng').val('');
+                $('#lat').val('');
+                $("#dialog").dialog("close");
+            },
+            "取消": () => {
+                $('#lng').val('');
+                $('#lat').val('');
+                $("#dialog").dialog("close");
+            }
+        }
+    });
     // 資料傳後端
     const get_data = () => {
         let mapUrl, imgUrl;
@@ -101,20 +129,16 @@ $(() => {
                     }).then((response) => {
                         // 重置辨識區
                         $('#transResult').empty();
-                        // 把圖片投到座標空間上
                         mapUrl = '/uploads/' + e.target.files[0].name;
                         console.log(response.data)
                         // 輸出辨識結果
                         imgUrl = '/output/' + response.data.img_name;
                         if ($('#resultImg')) {
                             $('#resultImg').remove();
-                            $('#transResult').append($('<img id="resultImg"/>').attr('src', imgUrl));
+                            $('#transResult').append($('<img id="resultImg" style="z-index:1;"/>').attr('src', imgUrl));
                         } else {
-                            $('#transResult').append($('<img id="resultImg"/>').attr('src', imgUrl));
+                            $('#transResult').append($('<img id="resultImg" style="z-index:1;"/>').attr('src', imgUrl));
                         }
-                        // $('#resultImg').on('click', (e) => {
-                        //     console.log(e);
-                        // })
                         resolve();
                     });
                 })
@@ -142,6 +166,7 @@ $(() => {
                     }
                 }),
             });
+            // 把圖片投到座標空間上
             map2 = new ol.Map({
                 layers: [
                     xlayer,
@@ -172,7 +197,26 @@ $(() => {
                 // console.log(mapUrl);
                 // addMark(0, [e.coordinate[0], e.coordinate[1]]);
             });
-            // console.log(mapUrl, imgUrl);
+            // 轉換後indexmap操作
+            let lnglat = [];
+            let picPointLocation = [];
+            $('#resultImg').on('click', (e) => {
+                let size = 5;
+                // console.log($('#resultImg').width(), $('#resultImg').height());
+                let naturalW = $('#resultImg')[0].naturalWidth;
+                let naturalH = $('#resultImg')[0].naturalHeight;
+                let picW = $('#resultImg').width();
+                let picH = $('#resultImg').height();
+                let picX = Math.round(e.pageX - $('#resultImg').offset().left) * (naturalW / picW);
+                let picY = (e.pageY - $('#resultImg').offset().top) * (naturalH / picH);
+                let picXY = [Math.round(picX, 0), Math.round(picY, 0)]
+                // $(this).parent().append(`<div style="z-index:50; width: ${size}px; height: ${size}px; background: black; position: absolute; top: ${picH + size}px; left: ${picW + size}px; border-radius: ${size}px"/>`);
+                // 彈出視窗輸入經緯度
+                $("#dialog").data('picXY', picXY);
+                $("#dialog").data('picPointLocation', picPointLocation);
+                $("#dialog").data('lnglat', lnglat);
+                $("#dialog").dialog("open");
+            })
         });
     }
     get_data();
