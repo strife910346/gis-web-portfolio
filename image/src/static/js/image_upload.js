@@ -37,8 +37,6 @@ $(() => {
         }),
     });
 
-
-
     // // 圖片操作
     // const picControl = () => {
     //     var percent = 50;
@@ -58,9 +56,9 @@ $(() => {
             // console.log(e.target.result);
             if ($('#previewImg')) {
                 $('#previewImg').remove();
-                $('#inputImg').append($('<img id="previewImg" style="width:50%;"/>').attr('src', e.target.result));
+                $('#inputImg').append($('<img id="previewImg" style="width:100%;"/>').attr('src', e.target.result));
             } else {
-                $('#inputImg').append($('<img id="previewImg" style="width:50%;"/>').attr('src', e.target.result));
+                $('#inputImg').append($('<img id="previewImg" style="width:100%;"/>').attr('src', e.target.result));
             }
         }
         reader.readAsDataURL(input.files[0]);
@@ -112,7 +110,7 @@ $(() => {
     const get_data = () => {
         let mapUrl, imgUrl;
         $('#index_map').on('change', async (e) => {
-            // readUrl(e.target);
+            readUrl(e.target);
             // 新增 formData，用formData把圖片塞進後端
             // let data = { 'image': e.target.files[0] }
             let data = new FormData();
@@ -185,18 +183,18 @@ $(() => {
                 }),
             });
             // 顯示地圖
-            $('.map').show();
+            // $('.map').show();
             // 圖片操作
-            map2.on('click', (e) => {
-                console.log(e.coordinate);
-                // addMark(1, e.coordinate);
-            });
+            // map2.on('click', (e) => {
+            //     console.log(e.coordinate);
+            //     // addMark(1, e.coordinate);
+            // });
             // 地圖操作
-            map1.on('click', (e) => {
-                console.log(e.coordinate);
-                // console.log(mapUrl);
-                // addMark(0, [e.coordinate[0], e.coordinate[1]]);
-            });
+            // map1.on('click', (e) => {
+            //     console.log(e.coordinate);
+            //     // console.log(mapUrl);
+            //     // addMark(0, [e.coordinate[0], e.coordinate[1]]);
+            // });
             // 轉換後indexmap操作
             let lnglat = [];
             let picPointLocation = [];
