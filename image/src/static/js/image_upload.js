@@ -97,11 +97,19 @@ $(() => {
                 console.log(lnglat);
                 $('#lng').val('');
                 $('#lat').val('');
+                $('#lnglatInput').remove();
+                let lnglatStr = '';
+                lnglat.forEach(e => {
+                    lnglatStr = lnglatStr + `[${e}] `;
+                });
+                $('#transResult').append(`<h5 id='lnglatInput'>您輸入的經緯度座標為：${lnglatStr}</h5>`)
                 $("#dialog").dialog("close");
             },
             "取消": () => {
+                let count = $("#dialog").data('count');
                 $('#lng').val('');
                 $('#lat').val('');
+                $(`#${count}`).remove();
                 $("#dialog").dialog("close");
             }
         }
@@ -133,9 +141,10 @@ $(() => {
                         imgUrl = '/output/' + response.data.img_name;
                         if ($('#resultImg')) {
                             $('#resultImg').remove();
-                            $('#transResult').append($('<img id="resultImg" style="z-index:1;"/>').attr('src', imgUrl));
+                            $('#transResult').append($('<img id="resultImg"/>').attr('src', imgUrl));
                         } else {
-                            $('#transResult').append($('<img id="resultImg" style="z-index:1;"/>').attr('src', imgUrl));
+                            // $('#transResult').append('<h4>點選地圖加入控制點</h4>');
+                            $('#transResult').append($('<img id="resultImg">').attr('src', imgUrl));
                         }
                         resolve();
                     });
@@ -198,6 +207,7 @@ $(() => {
             // 轉換後indexmap操作
             let lnglat = [];
             let picPointLocation = [];
+            let count = 0;
             $('#resultImg').on('click', (e) => {
                 let size = 5;
                 // console.log($('#resultImg').width(), $('#resultImg').height());
@@ -205,15 +215,22 @@ $(() => {
                 let naturalH = $('#resultImg')[0].naturalHeight;
                 let picW = $('#resultImg').width();
                 let picH = $('#resultImg').height();
-                let picX = Math.round(e.pageX - $('#resultImg').offset().left) * (naturalW / picW);
-                let picY = (e.pageY - $('#resultImg').offset().top) * (naturalH / picH);
+                let pageX = e.pageX - $('#resultImg').offset().left;
+                let pageY = e.pageY - $('#resultImg').offset().top;
+                let picX = Math.round(pageX) * (naturalW / picW);
+                let picY = Math.round(pageY) * (naturalH / picH);
                 let picXY = [Math.round(picX, 0), Math.round(picY, 0)]
-                // $(this).parent().append(`<div style="z-index:50; width: ${size}px; height: ${size}px; background: black; position: absolute; top: ${picH + size}px; left: ${picW + size}px; border-radius: ${size}px"/>`);
+                console.log(e.pageY);
+                // $('#transResult').append(`<div style="width: ${size}px; height: ${size}px; background: black; top: ${picH + size}px; left: ${picW + size}px; border-radius: ${size}px"></div>`);
+                $('body').append(`<div id="${count}" class="picPoint" style="width: ${size}px; height: ${size}px; top: ${e.pageY - size / 2}px; left: ${e.pageX - size / 2}px; border-radius: ${size}px"></div>`);
+                // $(this).parent()
                 // 彈出視窗輸入經緯度
                 $("#dialog").data('picXY', picXY);
+                $("#dialog").data('count', count);
                 $("#dialog").data('picPointLocation', picPointLocation);
                 $("#dialog").data('lnglat', lnglat);
                 $("#dialog").dialog("open");
+                count += 1;
             })
         });
     }
