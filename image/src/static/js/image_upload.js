@@ -56,9 +56,9 @@ $(() => {
             // console.log(e.target.result);
             if ($('#previewImg')) {
                 $('#previewImg').remove();
-                $('#inputImg').append($('<img id="previewImg" style="width:100%;"/>').attr('src', e.target.result));
+                $('#inputImg').append($('<img id="previewImg" style="width:800px;"/>').attr('src', e.target.result));
             } else {
-                $('#inputImg').append($('<img id="previewImg" style="width:100%;"/>').attr('src', e.target.result));
+                $('#inputImg').append($('<img id="previewImg" style="width:800px;"/>').attr('src', e.target.result));
             }
         }
         reader.readAsDataURL(input.files[0]);
