@@ -88,21 +88,17 @@ $(() => {
             "送出": () => {
                 let picXY = $("#dialog").data('picXY');
                 let picPointLocation = $("#dialog").data('picPointLocation');
+                // let lnglat = $("#dialog").data('lnglat');
                 let lnglat = $("#dialog").data('lnglat');
                 picPointLocation.push(picXY);
-                console.log(picPointLocation);
+                // console.log(picPointLocation);
                 let lng = $('#lng').val();
                 let lat = $('#lat').val();
                 lnglat.push([lng, lat])
-                console.log(lnglat);
+                // console.log(lnglat);
                 $('#lng').val('');
                 $('#lat').val('');
-                $('#lnglatInput').remove();
-                let lnglatStr = '';
-                lnglat.forEach(e => {
-                    lnglatStr = lnglatStr + `[${e}] `;
-                });
-                $('#transResult').append(`<h5 id='lnglatInput'>您輸入的經緯度座標為：${lnglatStr}</h5>`)
+                callback(lnglat, picPointLocation);
                 $("#dialog").dialog("close");
             },
             "取消": () => {
@@ -110,6 +106,7 @@ $(() => {
                 $('#lng').val('');
                 $('#lat').val('');
                 $(`#${count}`).remove();
+                callback(lnglat, picPointLocation);
                 $("#dialog").dialog("close");
             }
         }
@@ -143,7 +140,7 @@ $(() => {
                             $('#resultImg').remove();
                             $('#transResult').append($('<img id="resultImg"/>').attr('src', imgUrl));
                         } else {
-                            // $('#transResult').append('<h4>點選地圖加入控制點</h4>');
+                            $('#transResult').append('<h4>點選地圖加入控制點</h4>');
                             $('#transResult').append($('<img id="resultImg">').attr('src', imgUrl));
                         }
                         resolve();
@@ -220,7 +217,7 @@ $(() => {
                 let picX = Math.round(pageX) * (naturalW / picW);
                 let picY = Math.round(pageY) * (naturalH / picH);
                 let picXY = [Math.round(picX, 0), Math.round(picY, 0)]
-                console.log(e.pageY);
+                // console.log(e.pageY);
                 // $('#transResult').append(`<div style="width: ${size}px; height: ${size}px; background: black; top: ${picH + size}px; left: ${picW + size}px; border-radius: ${size}px"></div>`);
                 $('body').append(`<div id="${count}" class="picPoint" style="width: ${size}px; height: ${size}px; top: ${e.pageY - size / 2}px; left: ${e.pageX - size / 2}px; border-radius: ${size}px"></div>`);
                 // $(this).parent()
@@ -231,7 +228,49 @@ $(() => {
                 $("#dialog").data('lnglat', lnglat);
                 $("#dialog").dialog("open");
                 count += 1;
+                callback = (lnglat, picPointLocation) => {
+                    $('#lnglatInput').remove();
+                    let lnglatStr = '';
+                    lnglat.forEach(e => {
+                        lnglatStr = lnglatStr + `[${e}] `;
+                    });
+                    if (lnglat.length < 3) {
+                        let needPoint = 3 - lnglat.length;
+                        $('#transResult').append(`<h5 id='lnglatInput'>您輸入的經緯度坐標為：${lnglatStr}，尚須輸入${needPoint}組控制點</h5>`);
+                    } else {
+                        $('#transResult').append(`
+                        <h5 id='lnglatInput'>
+                            您輸入的經緯度坐標為：${lnglatStr}
+                            <button id="lnglatInputBtn">送出</button>
+                        </h5>
+                        `);
+                    }
+                    $('#lnglatInputBtn').on('click', async (e) => {
+                        console.log(lnglat);
+                        console.log(picPointLocation);
+                        let transdata = {
+                            'lnglat': lnglat,
+                            'picPointLocation': picPointLocation,
+                            'mapframes': response.data.map_frames
+                        }
+                        const transPoint = () => {
+                            return new Promise((resolve, reject) => {
+                                axios.post('/transPoint', transdata, {
+                                    headers: {
+                                        'Content-Type': 'multipart/form-data',
+                                    }
+                                }).then((response) => {
+                                    console.log(response);
+                                    resolve();
+                                });
+                            });
+                        };
+                        await transPoint();
+                    });
+                }
+
             })
+
         });
     }
     get_data();

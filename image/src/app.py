@@ -16,6 +16,8 @@ from os.path import join, dirname, realpath
 
 # 網格框運算
 import map_scanner
+# 六參數轉換
+import six_parameters_trans
 
 
 app = Flask(__name__,
@@ -62,6 +64,18 @@ def upload_img():
                 return {'states': "error", 'msg': "不支援上傳此副檔名", 'img_name':file_names}
     except BaseException as e:
         return {'states': 'error', 'msg': "{}".format(e)}
+
+
+@app.route("/transPoint", methods=['POST'])
+def point_trans():
+    print('test')
+    try:
+        print(request.data)
+        return {'states': "success", 'msg': "轉換成功", "transGeoJSON": 'test'}
+    except BaseException as e:
+        return {'states': 'error', 'msg': "{}".format(e)}
+
+
 
 
 app.run(host="0.0.0.0", port=20010)
