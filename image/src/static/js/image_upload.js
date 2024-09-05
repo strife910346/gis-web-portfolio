@@ -106,6 +106,8 @@ $(() => {
                 $('#lng').val('');
                 $('#lat').val('');
                 $(`#${count}`).remove();
+                let lnglat = $("#dialog").data('lnglat');
+                let picPointLocation = $("#dialog").data('picPointLocation');
                 callback(lnglat, picPointLocation);
                 $("#dialog").dialog("close");
             }
@@ -256,9 +258,9 @@ $(() => {
                         const transPoint = () => {
                             return new Promise((resolve, reject) => {
                                 axios.post('/transPoint', transdata, {
-                                    headers: {
-                                        'Content-Type': 'multipart/form-data',
-                                    }
+                                    // headers: {
+                                    //     'Content-Type': 'multipart/form-data',
+                                    // }
                                 }).then((response) => {
                                     console.log(response);
                                     resolve();

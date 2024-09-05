@@ -69,11 +69,13 @@ def upload_img():
 @app.route("/transPoint", methods=['POST'])
 def point_trans():
     print('test')
-    try:
-        print(request.data)
-        return {'states': "success", 'msg': "轉換成功", "transGeoJSON": 'test'}
-    except BaseException as e:
-        return {'states': 'error', 'msg': "{}".format(e)}
+    test = 'test'
+    return test
+    # try:
+    #     print(request.data)
+    #     return {'states': "success", 'msg': "轉換成功", "transGeoJSON": 'test'}
+    # except BaseException as e:
+    #     return {'states': 'error', 'msg': "{}".format(e)}
 
 
 
