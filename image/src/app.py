@@ -66,11 +66,11 @@ def upload_img():
         return {'states': 'error', 'msg': "{}".format(e)}
 
 
-@app.route("/transPoint", methods=['POST'])
-def point_trans():
-    print('test')
-    test = 'test'
-    return test
+# @app.route("/transPoint", methods=['POST'])
+# def point_trans():
+#     test = request
+#     print('test')
+#     return test
     # try:
     #     print(request.data)
     #     return {'states': "success", 'msg': "轉換成功", "transGeoJSON": 'test'}

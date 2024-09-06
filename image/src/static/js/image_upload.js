@@ -258,10 +258,10 @@ $(() => {
                         const transPoint = () => {
                             return new Promise((resolve, reject) => {
                                 axios.post('/transPoint', transdata, {
-                                    // headers: {
-                                    //     'Content-Type': 'multipart/form-data',
-                                    // }
-                                }).then((response) => {
+                                    headers: {
+                                        'Content-Type': 'application/json'
+                                    }
+                                }).then((req, response) => {
                                     console.log(response);
                                     resolve();
                                 });
