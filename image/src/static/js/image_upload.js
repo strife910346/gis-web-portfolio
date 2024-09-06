@@ -255,19 +255,19 @@ $(() => {
                             'picPointLocation': picPointLocation,
                             'mapframes': response.data.map_frames
                         }
-                        const transPoint = () => {
-                            return new Promise((resolve, reject) => {
-                                axios.post('/transPoint', transdata, {
-                                    headers: {
-                                        'Content-Type': 'application/json'
-                                    }
-                                }).then((req, response) => {
-                                    console.log(response);
-                                    resolve();
-                                });
-                            });
-                        };
-                        await transPoint();
+                        // const transPoint = () => {
+                        //     return new Promise((resolve, reject) => {
+                        //         axios.post('/transPoint', transdata, {
+                        //             headers: {
+                        //                 'Content-Type': 'application/json'
+                        //             }
+                        //         }).then((req, response) => {
+                        //             console.log(response);
+                        //             resolve();
+                        //         });
+                        //     });
+                        // };
+                        // await transPoint();
                     });
                 }
 
