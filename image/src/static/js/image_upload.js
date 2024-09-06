@@ -114,6 +114,7 @@ $(() => {
         }
     });
     // 資料傳後端
+    let mapframes;
     const get_data = () => {
         let mapUrl, imgUrl;
         $('#index_map').on('change', async (e) => {
@@ -134,6 +135,7 @@ $(() => {
                     }).then((response) => {
                         // 重置辨識區
                         $('#transResult').empty();
+                        mapframes = response.data.map_frames;
                         mapUrl = '/uploads/' + e.target.files[0].name;
                         console.log(response.data)
                         // 輸出辨識結果
@@ -253,22 +255,22 @@ $(() => {
                         let transdata = {
                             'lnglat': lnglat,
                             'picPointLocation': picPointLocation,
-                            'mapframes': response.data.map_frames
+                            'mapframes': mapframes
                         }
                         console.log(transdata);
-                        // const transPoint = () => {
-                        //     return new Promise((resolve, reject) => {
-                        //         axios.post('/transPoint', transdata, {
-                        //             headers: {
-                        //                 'Content-Type': 'application/json'
-                        //             }
-                        //         }).then((req, response) => {
-                        //             console.log(response);
-                        //             resolve();
-                        //         });
-                        //     });
-                        // };
-                        // await transPoint();
+                        const transPoint = () => {
+                            return new Promise((resolve, reject) => {
+                                axios.post('/transPoint', transdata, {
+                                    headers: {
+                                        'Content-Type': 'application/json'
+                                    }
+                                }).then((response) => {
+                                    console.log(response);
+                                    resolve();
+                                });
+                            });
+                        };
+                        await transPoint();
                     });
                 }
 
