@@ -1,4 +1,4 @@
-def affine_fit(from_pts, to_pts):
+def affine_fit(from_pts, to_pts, trans_pts):
     q = from_pts
     p = to_pts
     if len(q) != len(p) or len(q) < 3 or len(p) < 3:
