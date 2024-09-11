@@ -92,8 +92,8 @@ $(() => {
                 let lnglat = $("#dialog").data('lnglat');
                 picPointLocation.push(picXY);
                 // console.log(picPointLocation);
-                let lng = $('#lng').val();
-                let lat = $('#lat').val();
+                let lng = parseFloat($('#lng').val());
+                let lat = parseFloat($('#lat').val());
                 lnglat.push([lng, lat])
                 // console.log(lnglat);
                 $('#lng').val('');
