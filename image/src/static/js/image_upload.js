@@ -252,9 +252,10 @@ $(() => {
                     $('#lnglatInputBtn').on('click', async (e) => {
                         console.log(lnglat);
                         console.log(picPointLocation);
+                        console.log(A, L, AT);
                         let transdata = {
-                            'lnglat': lnglat,
-                            'picPointLocation': picPointLocation,
+                            'groundPts': lnglat,
+                            'picPts': picPointLocation,
                             'mapframes': mapframes
                         }
                         console.log(transdata);
