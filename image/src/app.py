@@ -69,12 +69,10 @@ def upload_img():
 
 @app.route("/transPoint", methods=['POST'])
 def point_trans():
-    test = request.get_data()
-    test = json.loads(test)
-    ans = six_parameters_trans.affine(test['groundPts'], test['picPts'], test['mapframes'])
-    print(ans)
-    ans = ans.tolist()
-    return {'test':ans}
+    mapframes = request.get_data()
+    mapframes = json.loads(mapframes)
+    mapframes_trans = six_parameters_trans.affine(mapframes['groundPts'], mapframes['picPts'], mapframes['mapframes'])
+    return {'mapframes_trans':mapframes_trans}
     # try:
     #     print(request.data)
     #     return {'states': "success", 'msg': "轉換成功", "transGeoJSON": 'test'}

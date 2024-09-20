@@ -7,13 +7,6 @@ def affine_fit(ground_pts, pic_pts):
         print("輸入陣列點數不相同")
         return "輸入陣列點數不相同"
     else:
-        return True
-
-
-def affine(ground_pts, pic_pts, trans_pts):
-    # 測試
-    trans = affine_fit(ground_pts, pic_pts)
-    if trans:
         a = np.zeros((len(pic_pts)*2, 6), dtype='float')
         l = np.zeros(len(pic_pts)*2, dtype='float')
         for i in range(len(ground_pts)):
@@ -48,14 +41,59 @@ def affine(ground_pts, pic_pts, trans_pts):
         for i in range(6):
             for j in range(6):
                 result[i] += n_1[i][j]*atl[j]
-    # print('a:', a)
-    # print('l:', l)
-    # print('at:', at)
-    # print('atl:', atl)
-    # print('ata:', ata)
-    # print('n_1:', n_1)
+        return result
 
-    return result
+def block_pts_trans(block_pts, six_trans):
+    mapframes_a = np.zeros((len(block_pts)*2, 6), dtype='float')
+    for i in range(len(block_pts)):
+        mapframes_a[2*i][2] = mapframes_a[2*i+1][5] = 1.0
+        mapframes_a[2*i][0] = mapframes_a[2*i+1][3] = block_pts[i][0]
+        mapframes_a[2*i][1] = mapframes_a[2*i+1][4] = block_pts[i][1]
+    trans = []
+    for i in range(len(block_pts)*2):
+        final = 0.0
+        for j in range(len(six_trans)):
+            final += mapframes_a[i][j]*six_trans[j]
+        trans.append(float(final))
+    trans_xy = []
+    for i in range(0, len(trans),2):
+        xy = [trans[i], trans[i+1]]
+        trans_xy.append(xy)
+    print(trans_xy)
+    return trans_xy
+
+
+def trans_frames(mapframes_pts, six_trans):
+    mapframes_trans = []
+    for i in mapframes_pts:
+        block_trans = block_pts_trans(i, six_trans)
+        mapframes_trans.append(block_trans)
+    return mapframes_trans
+
+
+def affine(ground_pts, pic_pts, mapframes_pts):
+    # 測試
+    six_trans = affine_fit(ground_pts, pic_pts)
+    mapframes_trans = trans_frames(mapframes_pts, six_trans)
+    mapframes_geojson = { 
+        "type": "FeatureCollection",
+        "features": []
+    }
+    count = 0
+    for i in mapframes_trans:
+        each_frame = {
+            "type": "Feature",
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [i]
+            },
+            "properties": {
+                "prop0": count,
+            }
+        }
+        count += 1
+        mapframes_geojson["features"].append(each_frame)
+    return mapframes_geojson
 
 
 if __name__ == "__main__":
@@ -63,23 +101,5 @@ if __name__ == "__main__":
     pic_pts = [[1776, 1506], [4690, 1500], [3250, 4217]]
     test_pts = [[1787, 1596], [4650, 1420], [3200, 4200]]
     result = affine(ground_pts, pic_pts, test_pts)
-    print('result:', result)
-    print('result_A:', result[0])
-    print('result_B:', result[1])
-    print('result_C:', result[2])
-    print('result_D:', result[3])
-    print('result_E:', result[4])
-    print('result_F:', result[5])
-    a = np.zeros((len(test_pts)*2, 6), dtype='float')
-    for i in range(len(test_pts)):
-        a[2*i][2] = a[2*i+1][5] = 1.0
-        a[2*i][0] = a[2*i+1][3] = test_pts[i][0]
-        a[2*i][1] = a[2*i+1][4] = test_pts[i][1]
-    final_pts = []
-    for i in range(len(test_pts)*2):
-        final = 0.0
-        for j in range(len(result)):
-            final += a[i][j]*result[j]
-        final_pts.append(final)
-    print(final_pts)
+    
     

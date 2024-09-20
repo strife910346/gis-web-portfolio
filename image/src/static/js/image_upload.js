@@ -257,7 +257,8 @@ $(() => {
                             'picPts': picPointLocation,
                             'mapframes': mapframes
                         }
-                        console.log(transdata);
+                        // console.log(transdata);
+
                         const transPoint = () => {
                             return new Promise((resolve, reject) => {
                                 axios.post('/transPoint', transdata, {
