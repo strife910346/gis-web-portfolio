@@ -1,5 +1,6 @@
 import os
 from flask import Flask, request, Response, send_from_directory
+import numpy as np
 
 # 上傳檔案套件
 import os
@@ -70,9 +71,9 @@ def upload_img():
 def point_trans():
     test = request.get_data()
     test = json.loads(test)
-    # print(test)
     ans = six_parameters_trans.affine(test['groundPts'], test['picPts'], test['mapframes'])
-    # print(ans)
+    print(ans)
+    ans = ans.tolist()
     return {'test':ans}
     # try:
     #     print(request.data)
