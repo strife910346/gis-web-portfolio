@@ -258,7 +258,7 @@ $(() => {
                             'mapframes': mapframes
                         }
                         // console.log(transdata);
-
+                        let mapframes_geojson;
                         const transPoint = () => {
                             return new Promise((resolve, reject) => {
                                 axios.post('/transPoint', transdata, {
@@ -266,12 +266,13 @@ $(() => {
                                         'Content-Type': 'application/json'
                                     }
                                 }).then((response) => {
-                                    console.log(response);
+                                    mapframes_geojson = response.data.mapframes_geojson
                                     resolve();
                                 });
                             });
                         };
                         await transPoint();
+                        console.log(mapframes_geojson);
                     });
                 }
 

@@ -71,8 +71,8 @@ def upload_img():
 def point_trans():
     mapframes = request.get_data()
     mapframes = json.loads(mapframes)
-    mapframes_trans = six_parameters_trans.affine(mapframes['groundPts'], mapframes['picPts'], mapframes['mapframes'])
-    return {'mapframes_trans':mapframes_trans}
+    mapframes_geojson = six_parameters_trans.affine(mapframes['groundPts'], mapframes['picPts'], mapframes['mapframes'])
+    return {'mapframes_geojson':mapframes_geojson}
     # try:
     #     print(request.data)
     #     return {'states': "success", 'msg': "轉換成功", "transGeoJSON": 'test'}

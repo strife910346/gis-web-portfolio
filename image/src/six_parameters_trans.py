@@ -59,7 +59,7 @@ def block_pts_trans(block_pts, six_trans):
     for i in range(0, len(trans),2):
         xy = [trans[i], trans[i+1]]
         trans_xy.append(xy)
-    print(trans_xy)
+    # print(trans_xy)
     return trans_xy
 
 
