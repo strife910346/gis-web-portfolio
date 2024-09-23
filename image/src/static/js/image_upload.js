@@ -244,11 +244,11 @@ $(() => {
                         const frameStyleFunction = function (feature) {
                             return frameStyle[feature.getGeometry().getType()];
                         };
-                        const frameSource = new ol.source.Vector({
+                        var frameSource = new ol.source.Vector({
                             features: (new ol.format.GeoJSON()).readFeatures(framesGeoJson)
                         });
                         // console.log(frameSource);
-                        const frameLayer = new ol.layer.Vector({
+                        var frameLayer = new ol.layer.Vector({
                             source: frameSource,
                             style: frameStyleFunction,
                         });
@@ -260,6 +260,7 @@ $(() => {
                                         url: protocol + '//mt{0-3}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}',
                                     })
                                 }),
+                                frameLayer,
                                 new ol.layer.Tile({
                                     source: new ol.source.TileDebug(),
                                 }),
@@ -278,7 +279,7 @@ $(() => {
                             }),
                         });
                         $('.map').show();
-                        map1.addLayer(frameLayer);
+                        // map1.addLayer();
                         // map1.getView().fit(frameSource.getExtent());
                     });
                 }
