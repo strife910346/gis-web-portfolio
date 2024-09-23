@@ -227,8 +227,33 @@ $(() => {
                             });
                         };
                         await transPoint();
+                        var map1 = new ol.Map({
+                            layers: [
+                                new ol.layer.Tile({ //1: Google
+                                    source: new ol.source.XYZ({
+                                        crossOrigin: 'anonymous',
+                                        url: protocol + '//mt{0-3}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}',
+                                    })
+                                }),
+                                new ol.layer.Tile({
+                                    source: new ol.source.TileDebug(),
+                                }),
+                                new ol.layer.Tile({ source: xsource1 }),
+                                mlayer1,
+                            ],
+                            target: 'map1',
+                            view: new ol.View({
+                                //center: ol.proj.transform([120.973882,23.57565],'EPSG:4326','EPSG:3857'),
+                                center: ol.proj.fromLonLat([120.5, 23.62]),
+                                zoom: 7,
+                            }),
+                            logo: false,
+                            interactions: ol.interaction.defaults.defaults({
+                                doubleClickZoom: false,
+                            }),
+                        });
+                        $('.map').show();
                         console.log(framesGeoJson);
-
                         const frameStyle = {
                             'Polygon': new ol.style.Style({
                                 stroke: new ol.style.Stroke({
@@ -250,36 +275,9 @@ $(() => {
                         // console.log(frameSource);
                         var frameLayer = new ol.layer.Vector({
                             source: frameSource,
-                            style: frameStyleFunction,
+                            // style: frameStyleFunction,
                         });
-                        var map1 = new ol.Map({
-                            layers: [
-                                new ol.layer.Tile({ //1: Google
-                                    source: new ol.source.XYZ({
-                                        crossOrigin: 'anonymous',
-                                        url: protocol + '//mt{0-3}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}',
-                                    })
-                                }),
-                                frameLayer,
-                                new ol.layer.Tile({
-                                    source: new ol.source.TileDebug(),
-                                }),
-                                new ol.layer.Tile({ source: xsource1 }),
-                                mlayer1,
-                            ],
-                            target: 'map1',
-                            view: new ol.View({
-                                //center: ol.proj.transform([120.973882,23.57565],'EPSG:4326','EPSG:3857'),
-                                center: ol.proj.fromLonLat([120.5, 23.62]),
-                                zoom: 7,
-                            }),
-                            logo: false,
-                            interactions: ol.interaction.defaults.defaults({
-                                doubleClickZoom: false,
-                            }),
-                        });
-                        $('.map').show();
-                        // map1.addLayer();
+                        map1.addLayer(frameLayer);
                         // map1.getView().fit(frameSource.getExtent());
                     });
                 }
