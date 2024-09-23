@@ -10,32 +10,6 @@ $(() => {
     var mlayer0 = new ol.layer.Vector({ source: msource0 });
     var msource1 = new ol.source.Vector();
     var mlayer1 = new ol.layer.Vector({ source: msource1 });
-    var map1 = new ol.Map({
-        layers: [
-            new ol.layer.Tile({ //1: Google
-                source: new ol.source.XYZ({
-                    crossOrigin: 'anonymous',
-                    url: protocol + '//mt{0-3}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}',
-                })
-            }),
-            new ol.layer.Tile({
-                source: new ol.source.TileDebug(),
-            }),
-            new ol.layer.Tile({ source: xsource1 }),
-            mlayer1,
-
-        ],
-        target: 'map1',
-        view: new ol.View({
-            //center: ol.proj.transform([120.973882,23.57565],'EPSG:4326','EPSG:3857'),
-            center: ol.proj.fromLonLat([120.5, 23.62]),
-            zoom: 7,
-        }),
-        logo: false,
-        interactions: ol.interaction.defaults.defaults({
-            doubleClickZoom: false,
-        }),
-    });
 
     // // 圖片操作
     // const picControl = () => {
@@ -122,7 +96,6 @@ $(() => {
             // 新增 formData，用formData把圖片塞進後端
             // let data = { 'image': e.target.files[0] }
             let data = new FormData();
-            var map2;
             data.append('image', e.target.files[0]);
             // 傳送資料
             $('#transResult').html('<h4>外框辨識中請稍後...</h4>')
@@ -172,24 +145,6 @@ $(() => {
                         };
                         request.send();
                     }
-                }),
-            });
-            // 把圖片投到座標空間上
-            map2 = new ol.Map({
-                layers: [
-                    xlayer,
-                    mlayer0,
-                ],
-                target: 'map2',
-                view: new ol.View({
-                    projection: projection,
-                    center: ol.extent.getCenter(extent),
-                    zoom: 0,
-                    maxZoom: 8,
-                }),
-                logo: false,
-                interactions: ol.interaction.defaults.defaults({
-                    doubleClickZoom: false,
                 }),
             });
             // 顯示地圖
@@ -258,7 +213,7 @@ $(() => {
                             'mapframes': mapframes
                         }
                         // console.log(transdata);
-                        let mapframes_geojson;
+                        let framesGeoJson;
                         const transPoint = () => {
                             return new Promise((resolve, reject) => {
                                 axios.post('/transPoint', transdata, {
@@ -266,13 +221,65 @@ $(() => {
                                         'Content-Type': 'application/json'
                                     }
                                 }).then((response) => {
-                                    mapframes_geojson = response.data.mapframes_geojson
+                                    framesGeoJson = response.data.mapframes_geojson
                                     resolve();
                                 });
                             });
                         };
                         await transPoint();
-                        console.log(mapframes_geojson);
+                        console.log(framesGeoJson);
+
+                        const frameStyle = {
+                            'Polygon': new ol.style.Style({
+                                stroke: new ol.style.Stroke({
+                                    color: 'blue',
+                                    lineDash: [4],
+                                    width: 3,
+                                }),
+                                fill: new ol.style.Fill({
+                                    color: 'rgba(0, 0, 255, 0.1)',
+                                }),
+                            }),
+                        };
+                        const frameStyleFunction = function (feature) {
+                            return frameStyle[feature.getGeometry().getType()];
+                        };
+                        const frameSource = new ol.source.Vector({
+                            features: (new ol.format.GeoJSON()).readFeatures(framesGeoJson)
+                        });
+                        // console.log(frameSource);
+                        const frameLayer = new ol.layer.Vector({
+                            source: frameSource,
+                            style: frameStyleFunction,
+                        });
+                        var map1 = new ol.Map({
+                            layers: [
+                                new ol.layer.Tile({ //1: Google
+                                    source: new ol.source.XYZ({
+                                        crossOrigin: 'anonymous',
+                                        url: protocol + '//mt{0-3}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}',
+                                    })
+                                }),
+                                new ol.layer.Tile({
+                                    source: new ol.source.TileDebug(),
+                                }),
+                                new ol.layer.Tile({ source: xsource1 }),
+                                mlayer1,
+                            ],
+                            target: 'map1',
+                            view: new ol.View({
+                                //center: ol.proj.transform([120.973882,23.57565],'EPSG:4326','EPSG:3857'),
+                                center: ol.proj.fromLonLat([120.5, 23.62]),
+                                zoom: 7,
+                            }),
+                            logo: false,
+                            interactions: ol.interaction.defaults.defaults({
+                                doubleClickZoom: false,
+                            }),
+                        });
+                        $('.map').show();
+                        map1.addLayer(frameLayer);
+                        // map1.getView().fit(frameSource.getExtent());
                     });
                 }
 

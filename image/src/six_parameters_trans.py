@@ -1,4 +1,5 @@
 import numpy as np
+import geojson
 
 def affine_fit(ground_pts, pic_pts):
     q = ground_pts
