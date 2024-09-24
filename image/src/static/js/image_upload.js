@@ -266,16 +266,19 @@ $(() => {
                                 }),
                             }),
                         };
-                        const frameStyleFunction = function (feature) {
-                            return frameStyle[feature.getGeometry().getType()];
-                        };
                         var frameSource = new ol.source.Vector({
-                            features: (new ol.format.GeoJSON()).readFeatures(framesGeoJson)
+                            features: new ol.format.GeoJSON().readFeatures(framesGeoJson,
+                                { featureProjection: 'EPSG:3857' }
+                            )
                         });
                         // console.log(frameSource);
+                        // 設置樣式
+                        // frameSource.getFeature().forEach((feature) => {
+                        //     feature.setStyle(styleFunction(feature));
+                        // })
                         var frameLayer = new ol.layer.Vector({
                             source: frameSource,
-                            // style: frameStyleFunction,
+                            // style: frameStyleFunction(framesGeoJson),
                         });
                         map1.addLayer(frameLayer);
                         // map1.getView().fit(frameSource.getExtent());
