@@ -227,29 +227,20 @@ $(() => {
                             });
                         };
                         await transPoint();
-                        const openCycleMapLayer = new TileLayer({
-                            source: new OSM({
-                                attributions: [
-                                    'All maps © <a href="https://www.opencyclemap.org/">OpenCycleMap</a>',
-                                    ATTRIBUTION,
-                                ],
-                                url:
-                                    'https://{a-c}.tile.thunderforest.com/cycle/{z}/{x}/{y}.png' +
-                                    '?apikey=Your API key from https://www.thunderforest.com/docs/apikeys/ here',
-                            }),
-                        });
-
-                        const openSeaMapLayer = new TileLayer({
-                            source: new OSM({
-                                attributions: [
-                                    'All maps © <a href="https://www.openseamap.org/">OpenSeaMap</a>',
-                                    ATTRIBUTION,
-                                ],
-                                url: 'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
-                            }),
-                        });
                         var map1 = new ol.Map({
-                            layers: [openCycleMapLayer, openSeaMapLayer],
+                            layers: [
+                                new ol.layer.Tile({ //1: Google
+                                    source: new ol.source.XYZ({
+                                        crossOrigin: 'anonymous',
+                                        url: protocol + '//mt{0-3}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}',
+                                    })
+                                }),
+                                new ol.layer.Tile({
+                                    source: new ol.source.TileDebug(),
+                                }),
+                                // new ol.layer.Tile({ source: xsource1 }),
+                                mlayer1,
+                            ],
                             target: 'map1',
                             view: new ol.View({
                                 //center: ol.proj.transform([120.973882,23.57565],'EPSG:4326','EPSG:3857'),
