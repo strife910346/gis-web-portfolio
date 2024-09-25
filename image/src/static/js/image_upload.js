@@ -272,13 +272,8 @@ $(() => {
                             )
                         });
                         // console.log(frameSource);
-                        // 設置樣式
-                        // frameSource.getFeature().forEach((feature) => {
-                        //     feature.setStyle(styleFunction(feature));
-                        // })
                         var frameLayer = new ol.layer.Vector({
                             source: frameSource,
-                            // style: frameStyleFunction(framesGeoJson),
                         });
                         map1.addLayer(frameLayer);
                         // map1.getView().fit(frameSource.getExtent());

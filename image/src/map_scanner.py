@@ -166,6 +166,18 @@ def find_common_point(point_lst):
             point_lst.remove(i)
     for i in x_y_w_h_add:
         point_lst.append(i)
+
+    # 切齊Y坐標
+    # x_y_w_h_remove = []
+    # x_y_w_h_add = []
+    for i in range(len(point_lst)):
+        for j in range(len(point_lst)):
+            if i != j:
+                if (abs(point_lst[i][0] - point_lst[j][0]) < 5) and (abs(point_lst[i][1] + point_lst[i][3] - point_lst[j][1]) < 10):
+                    add_h = int((point_lst[i][1] + point_lst[i]
+                                 [3] - point_lst[j][1])/2)
+                    point_lst[i][3] = point_lst[i][3] + add_h
+    
     return point_lst
 
 
