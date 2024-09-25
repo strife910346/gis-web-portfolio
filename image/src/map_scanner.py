@@ -146,7 +146,7 @@ def xy_sorted(x_y_w_h):
     return x_y_w_h_sorted
 
 
-def find_common_point(point_lst):
+def dissolve_point(point_lst):
     # 處理邊緣共點
     point_lst = point_lst.copy()
     x_y_w_h_remove = []
@@ -507,11 +507,11 @@ def output_contours(dst_mean):
     # 根據xy座標進行網格順序排序
     x_y_w_h_sorted = xy_sorted(x_y_w_h)
     # 處理網格共點
-    x_y_w_h_sorted = find_common_point(x_y_w_h_sorted)
+    x_y_w_h_sorted = dissolve_point(x_y_w_h_sorted)
     # 執行補點
     x_y_w_h_sorted = add_lost_point(x_y_w_h_sorted)
     # # 再處理一次共點
-    x_y_w_h_sorted = find_common_point(x_y_w_h_sorted)
+    x_y_w_h_sorted = dissolve_point(x_y_w_h_sorted)
     # 再檢測一次是否所有網格都在外框內
     x_y_w_h_sorted, all_area = block_detection(x_y_w_h_sorted, max_contour)
     # 移除與眾數面積差距過大的網格
