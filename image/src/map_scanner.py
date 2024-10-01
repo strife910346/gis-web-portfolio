@@ -2,6 +2,7 @@ import numpy as np
 import cv2
 import matplotlib.pyplot as plt
 import statistics
+import math
 
 
 def readpic(picname):
@@ -331,6 +332,11 @@ def overlap_remove(map_frames):
 
     return map_frames
 
+def getAngle(a, b, c):
+    # 取夾角
+    ang = math.degrees(math.atan2(
+        c[1]-b[1], c[0]-b[0]) - math.atan2(a[1]-b[1], a[0]-b[0]))
+    return ang + 360 if ang < 0 else ang
 
 def outer_detection(map_frames, out_contours, max_contour):
     # 範圍外網格辨識
@@ -470,6 +476,24 @@ def outer_detection(map_frames, out_contours, max_contour):
         point_lst.append(last_point)
         irregular_lst.append(point_lst)
 
+    # 找出不規則矩形端點
+    for i in irregular_lst:
+        new_irregular = []
+        # print(len(i))
+        if len(i) != 5:
+            # irregular_lst.remove(i)
+            for p in range(len(i)):
+                if p == 1 or p == len(i)-1:
+                    new_irregular.append(i[p])
+                else:
+                    # 用夾角角度辨識
+                    ang = getAngle(i[p-1], i[p], i[p+1])
+                    print(ang)
+                    if (ang < 95 and ang > 85):
+                        new_irregular.append(i[p])
+        # print(new_irregular)
+        # irregular_lst.append(new_irregular)
+
     return irregular_lst
 
 
@@ -486,6 +510,50 @@ def inside_frame_detection(map_frames, each_midpt):
             if check_each_mid > 0:
                 if mf not in new_map_frames:
                     new_map_frames.append(mf)
+    return new_map_frames
+
+def point_in_circle(points, cx, cy, radius):
+    # 將點座標和圓心座標轉換為Numpy數組
+    points = np.array(points)
+    center = np.array([cx, cy])
+
+    # 計算每個點與圓心之間的距離
+    distances = np.linalg.norm(points - center, axis=1)
+
+    # 檢查每個距離是否小於或等於半徑
+    results = distances <= radius
+
+    return results
+
+
+def dissolve_all_point(map_frames):
+    # 由於現在是每個小矩形都會有四個點且不相交
+    # 因此要找共點，以此更接近圖上的交點
+    # 備份點資料
+    map_frames_point = map_frames.copy()
+    map_all_point = []
+    for i in map_frames:
+        for a in i:
+            map_all_point.append(a)
+    new_map_frames = []
+    for frame in map_frames:
+        each_frame = []
+        for p in frame:
+            results = point_in_circle(map_all_point, p[0], p[1], 5)
+            avg_x = 0
+            avg_y = 0
+            count = 0
+            for i in range(len(results)):
+                if results[i]:
+                    avg_x += map_all_point[i][0]
+                    avg_y += map_all_point[i][1]
+                    count += 1
+            avg_x /= count
+            avg_y /= count
+            if [avg_x, avg_y] not in each_frame:
+                each_frame.append([avg_x, avg_y])
+        new_map_frames.append(each_frame)
+
     return new_map_frames
 
 
@@ -533,7 +601,8 @@ def output_contours(dst_mean):
             each_contours_midpt.append(c_midpt)
     # 檢查個網格內是否有其他內容（主要是文字），有則保留該網格，去除無內容網格
     map_frames = inside_frame_detection(map_frames, each_contours_midpt)
-    return map_frames
+    map_frames_4_trans = dissolve_all_point(map_frames)
+    return map_frames, map_frames_4_trans
 
 
 def inwrite(folder, map_frames, img):
@@ -547,10 +616,10 @@ def get_frames(picname, folder):
     # 整理輸出成圖
     img, img2 = readpic(picname)
     dst_mean = image_pre(img)
-    map_frames = output_contours(dst_mean)
+    map_frames, map_frames_4_trans = output_contours(dst_mean)
     # print(map_frames)
     inwrite(folder, map_frames, img2)
-    return map_frames
+    return map_frames, map_frames_4_trans
 
 
 if __name__ == "__main__":
