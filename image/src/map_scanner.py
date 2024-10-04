@@ -479,19 +479,22 @@ def outer_detection(map_frames, out_contours, max_contour):
     # 找出不規則矩形端點
     for i in irregular_lst:
         new_irregular = []
+        ang_lst = []
         # print(len(i))
         if len(i) != 5:
             # irregular_lst.remove(i)
             for p in range(len(i)):
-                if p == 1 or p == len(i)-1:
+                if p == 0 or p == len(i)-1:
                     new_irregular.append(i[p])
                 else:
                     # 用夾角角度辨識
                     ang = getAngle(i[p-1], i[p], i[p+1])
-                    print(ang)
+                    # print(ang)
+                    ang_lst.append(ang)
                     if (ang < 95 and ang > 85):
                         new_irregular.append(i[p])
-        # print(new_irregular)
+        print(ang_lst)
+        print(new_irregular)
         # irregular_lst.append(new_irregular)
 
     return irregular_lst
