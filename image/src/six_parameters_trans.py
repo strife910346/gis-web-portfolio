@@ -71,25 +71,62 @@ def trans_frames(mapframes_pts, six_trans):
         mapframes_trans.append(block_trans)
     return mapframes_trans
 
+def get_avg(lnglat_lst):
+    x = 0
+    y = 0
+    for i in lnglat_lst:
+        x += i[0]
+        y += i[1]
+    x = x / len(lnglat_lst)
+    y = y / len(lnglat_lst)
+    return [x,y]
+
+def get_frame_num(mapframes_trans):
+    index_num = []
+    for i in mapframes_trans:
+        lnglat = get_avg(i)
+        x = int(1 + int((lnglat[0]-73.5)/0.5))
+        y = int(1 + int((lnglat[1]-14)/0.5))
+        xy_num = ''
+        if x < 10 and y < 10:
+            xy_num = '0' + str(x) + '0' + str(y)
+            # index_num.append('0' + str(x) + '0' + str(y))
+        elif x < 10:
+            xy_num = '0' + str(x) + str(y)
+            # index_num.append('0' + str(x) + str(y))
+        elif y < 10:
+            xy_num = str(x) + '0' + str(y)
+            # index_num.append(str(x) + '0' + str(y))
+        else:
+            xy_num = str(x) + str(y)
+            # index_num.append(str(x) + str(y))
+        rom_num = ''
+        rom_x = lnglat[0] - int((lnglat[0]-73.5))
+        rom_y = lnglat[1] - int((lnglat[1]-14))
+        print('rom_xy:', rom_x, rom_y)
+
+    return index_num
 
 def affine(ground_pts, pic_pts, mapframes_pts):
-    # 測試
+    # 轉換
     six_trans = affine_fit(ground_pts, pic_pts)
     mapframes_trans = trans_frames(mapframes_pts, six_trans)
+    index_num = get_frame_num(mapframes_trans)
     mapframes_geojson = { 
         "type": "FeatureCollection",
         "features": []
     }
     count = 0
-    for i in mapframes_trans:
+    for i in range(len(mapframes_trans)):
         each_frame = {
             "type": "Feature",
             "geometry": {
                 "type": "Polygon",
-                "coordinates": [i]
+                "coordinates": mapframes_trans[i]
             },
             "properties": {
                 "prop0": count,
+                # "index_num": index_num[i]
             }
         }
         count += 1

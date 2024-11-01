@@ -9,17 +9,7 @@ def readpic(picname):
     # 讀取圖片
     img = cv2.imread('static/uploads/' + picname)
     img2 = cv2.imread('static/uploads/' + picname)
-    # img3 = cv2.imread('pic/' + picname + '.jpg')
-    # img4 = cv2.imread('pic/' + picname + '.jpg')
-    # img5 = cv2.imread('pic/' + picname + '.jpg')
-    # img6 = cv2.imread('pic/' + picname + '.jpg')
-    # img7 = cv2.imread('pic/' + picname + '.jpg')
-    # img8 = cv2.imread('pic/' + picname + '.jpg')
-    # img9 = cv2.imread('pic/' + picname + '.jpg')
-    # img10 = cv2.imread('pic/' + picname + '.jpg')
-    # img11 = cv2.imread('pic/' + picname + '.jpg')
-    return img, img2  # img3, img4, img5, img6, img7, img8, img9, img10, img11
-
+    return img, img2  
 
 def image_pre(img):
     # 影像前處理，包含影像對比度和亮度調整（突顯邊緣線）
@@ -493,8 +483,8 @@ def outer_detection(map_frames, out_contours, max_contour):
                     ang_lst.append(ang)
                     if (ang < 95 and ang > 85):
                         new_irregular.append(i[p])
-        print(ang_lst)
-        print(new_irregular)
+        # print(ang_lst)
+        # print(new_irregular)
         # irregular_lst.append(new_irregular)
 
     return irregular_lst
