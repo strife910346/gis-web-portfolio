@@ -467,22 +467,22 @@ def outer_detection(map_frames, out_contours, max_contour):
         irregular_lst.append(point_lst)
 
     # 找出不規則矩形端點
-    for i in irregular_lst:
-        new_irregular = []
-        ang_lst = []
-        # print(len(i))
-        if len(i) != 5:
-            # irregular_lst.remove(i)
-            for p in range(len(i)):
-                if p == 0 or p == len(i)-1:
-                    new_irregular.append(i[p])
-                else:
-                    # 用夾角角度辨識
-                    ang = getAngle(i[p-1], i[p], i[p+1])
-                    # print(ang)
-                    ang_lst.append(ang)
-                    if (ang < 95 and ang > 85):
-                        new_irregular.append(i[p])
+    # for i in irregular_lst:
+    #     new_irregular = []
+    #     ang_lst = []
+    #     # print(len(i))
+    #     if len(i) != 5:
+    #         # irregular_lst.remove(i)
+    #         for p in range(len(i)):
+    #             if p == 0 or p == len(i)-1:
+    #                 new_irregular.append(i[p])
+    #             else:
+    #                 # 用夾角角度辨識
+    #                 ang = getAngle(i[p-1], i[p], i[p+1])
+    #                 # print(ang)
+    #                 ang_lst.append(ang)
+    #                 if (ang < 95 and ang > 85):
+    #                     new_irregular.append(i[p])
         # print(ang_lst)
         # print(new_irregular)
         # irregular_lst.append(new_irregular)
@@ -546,7 +546,9 @@ def dissolve_all_point(map_frames):
             if [avg_x, avg_y] not in each_frame:
                 each_frame.append([avg_x, avg_y])
         new_map_frames.append(each_frame)
-
+    for i in new_map_frames:
+        i.append(i[0])
+    print(new_map_frames)
     return new_map_frames
 
 
@@ -612,6 +614,7 @@ def get_frames(picname, folder):
     map_frames, map_frames_4_trans = output_contours(dst_mean)
     # print(map_frames)
     inwrite(folder, map_frames, img2)
+    # print(map_frames_4_trans)
     return map_frames, map_frames_4_trans
 
 

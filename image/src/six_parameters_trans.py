@@ -84,9 +84,10 @@ def get_avg(lnglat_lst):
 def get_frame_num(mapframes_trans):
     index_num = []
     for i in mapframes_trans:
+        # 計算1/100000編碼
         lnglat = get_avg(i)
-        x = int(1 + int((lnglat[0]-73.5)/0.5))
-        y = int(1 + int((lnglat[1]-14)/0.5))
+        x = 1 + int((lnglat[0]-73.5)/0.5)
+        y = 1 + int((lnglat[1]-14)/0.5)
         xy_num = ''
         if x < 10 and y < 10:
             xy_num = '0' + str(x) + '0' + str(y)
@@ -100,16 +101,26 @@ def get_frame_num(mapframes_trans):
         else:
             xy_num = str(x) + str(y)
             # index_num.append(str(x) + str(y))
-        rom_num = ''
-        rom_x = lnglat[0] - int((lnglat[0]-73.5))
-        rom_y = lnglat[1] - int((lnglat[1]-14))
-        print('rom_xy:', rom_x, rom_y)
+        # 計算1/50000的編號
+        rom_x = 1 + int(((lnglat[0]-73.5) - (x-1)*0.5)/0.25)
+        rom_y = 1 + int(((lnglat[1]-14) - (y-1)*0.5)/0.25)
+        if rom_x == 2 and rom_y == 2:
+            xy_num += '-I'
+        elif rom_x == 2 and rom_y == 1:
+            xy_num += '-II'
+        elif rom_x == 1 and rom_y == 1:
+            xy_num += '-III'
+        else:
+            xy_num += '-IV'
+        # print('rom_xy:', rom_x, rom_y)
+        index_num.append(xy_num)
 
     return index_num
 
 def affine(ground_pts, pic_pts, mapframes_pts):
     # 轉換
     six_trans = affine_fit(ground_pts, pic_pts)
+    # print(mapframes_pts[-1])
     mapframes_trans = trans_frames(mapframes_pts, six_trans)
     index_num = get_frame_num(mapframes_trans)
     mapframes_geojson = { 
@@ -122,11 +133,11 @@ def affine(ground_pts, pic_pts, mapframes_pts):
             "type": "Feature",
             "geometry": {
                 "type": "Polygon",
-                "coordinates": mapframes_trans[i]
+                "coordinates": [mapframes_trans[i]]
             },
             "properties": {
                 "prop0": count,
-                # "index_num": index_num[i]
+                "index_num": index_num[i]
             }
         }
         count += 1

@@ -70,7 +70,9 @@ def upload_img():
 @app.route("/transPoint", methods=['POST'])
 def point_trans():
     mapframes = request.get_data()
+    # print(mapframes)
     mapframes = json.loads(mapframes)
+    # print(mapframes)
     mapframes_geojson = six_parameters_trans.affine(mapframes['groundPts'], mapframes['picPts'], mapframes['mapframes'])
     return {'mapframes_geojson':mapframes_geojson}
     # try:

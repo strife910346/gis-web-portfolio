@@ -275,6 +275,7 @@ $(() => {
                         var frameLayer = new ol.layer.Vector({
                             source: frameSource,
                         });
+                        // console.log(frameLayer)
                         map1.addLayer(frameLayer);
                         // map1.getView().fit(frameSource.getExtent());
                     });
