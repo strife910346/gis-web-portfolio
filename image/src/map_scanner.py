@@ -548,7 +548,7 @@ def dissolve_all_point(map_frames):
         new_map_frames.append(each_frame)
     for i in new_map_frames:
         i.append(i[0])
-    print(new_map_frames)
+    # print(new_map_frames)
     return new_map_frames
 
 

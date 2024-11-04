@@ -271,13 +271,18 @@ $(() => {
                                 { featureProjection: 'EPSG:3857' }
                             )
                         });
-                        // console.log(frameSource);
                         var frameLayer = new ol.layer.Vector({
-                            source: frameSource,
+                            source: frameSource
                         });
-                        // console.log(frameLayer)
                         map1.addLayer(frameLayer);
                         // map1.getView().fit(frameSource.getExtent());
+                        var features = framesGeoJson.getFeaturesCollection();
+                        console.log(features)
+                        // features.forEach((feature) => {
+                        //     var attribute = feature.get("attribute name");
+                        //     console.log(attribute);
+                        // });
+
                     });
                 }
 
