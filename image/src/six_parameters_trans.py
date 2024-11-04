@@ -72,13 +72,15 @@ def trans_frames(mapframes_pts, six_trans):
     return mapframes_trans
 
 def get_avg(lnglat_lst):
+    print(lnglat_lst)
     x = 0
     y = 0
-    for i in lnglat_lst:
-        x += i[0]
-        y += i[1]
-    x = x / len(lnglat_lst)
-    y = y / len(lnglat_lst)
+    for i in range(len(lnglat_lst)-1):
+        x += lnglat_lst[i][0]
+        y += lnglat_lst[i][1]
+    x = x / (len(lnglat_lst)-1)
+    y = y / (len(lnglat_lst)-1)
+    print([x,y])
     return [x,y]
 
 def get_frame_num(mapframes_trans):
