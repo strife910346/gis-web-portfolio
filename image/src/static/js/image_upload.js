@@ -253,6 +253,7 @@ $(() => {
                             }),
                         });
                         $('.map').show();
+                        $('.downloadBtn').show();
                         console.log(framesGeoJson);
                         const frameStyle = {
                             'Polygon': new ol.style.Style({
@@ -271,18 +272,58 @@ $(() => {
                                 { featureProjection: 'EPSG:3857' }
                             )
                         });
+                        styleFunction = (feature) => {
+                            return [
+                                new ol.style.Style({
+                                    stroke: new ol.style.Stroke({
+                                        color: 'blue',
+                                        width: 1,
+                                    }),
+                                    text: new ol.style.Text({
+                                        font: '20px Calibri',
+                                        text: feature.get('index_num'),
+                                        placement: 'point',
+                                        fill: new ol.style.Fill({
+                                            color: '#000'
+                                        }),
+                                        stroke: new ol.style.Stroke({
+                                            color: '#fff',
+                                            width: 3
+                                        })
+                                    }),
+                                    fill: new ol.style.Fill({
+                                        color: 'rgba(30,144,255,0.3)',
+                                    })
+                                })
+                            ];
+                        }
+
                         var frameLayer = new ol.layer.Vector({
-                            source: frameSource
+                            source: frameSource,
+                            style: styleFunction
                         });
                         map1.addLayer(frameLayer);
                         // map1.getView().fit(frameSource.getExtent());
-                        var features = framesGeoJson.getFeaturesCollection();
-                        console.log(features)
+                        // var features = framesGeoJson.getFeaturesCollection();
+                        // console.log(features)
                         // features.forEach((feature) => {
                         //     var attribute = feature.get("attribute name");
                         //     console.log(attribute);
                         // });
-
+                        $('.downloadBtn').on('click', (e) => {
+                            let fileName = "export.geojson";
+                            const data = framesGeoJson;
+                            let blob = new Blob([JSON.stringify(data)], {
+                                type: "'application/json'",
+                            });
+                            var href = URL.createObjectURL(blob);
+                            // 從 Blob 取出資料
+                            var link = document.createElement("a");
+                            document.body.appendChild(link);
+                            link.href = href;
+                            link.download = fileName;
+                            link.click();
+                        })
                     });
                 }
 

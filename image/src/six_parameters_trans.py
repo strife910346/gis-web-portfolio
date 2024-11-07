@@ -72,7 +72,7 @@ def trans_frames(mapframes_pts, six_trans):
     return mapframes_trans
 
 def get_avg(lnglat_lst):
-    print(lnglat_lst)
+    # print(lnglat_lst)
     x = 0
     y = 0
     for i in range(len(lnglat_lst)-1):
@@ -80,7 +80,7 @@ def get_avg(lnglat_lst):
         y += lnglat_lst[i][1]
     x = x / (len(lnglat_lst)-1)
     y = y / (len(lnglat_lst)-1)
-    print([x,y])
+    # print([x,y])
     return [x,y]
 
 def get_frame_num(mapframes_trans):
@@ -88,8 +88,8 @@ def get_frame_num(mapframes_trans):
     for i in mapframes_trans:
         # 計算1/100000編碼
         lnglat = get_avg(i)
-        x = 1 + int((lnglat[0]-73.5)/0.5)
-        y = 1 + int((lnglat[1]-14)/0.5)
+        x = 1 + int((lnglat[0]-75.5)/0.5)
+        y = 1 + int((lnglat[1]-(46/3))*3)
         xy_num = ''
         if x < 10 and y < 10:
             xy_num = '0' + str(x) + '0' + str(y)
@@ -104,8 +104,8 @@ def get_frame_num(mapframes_trans):
             xy_num = str(x) + str(y)
             # index_num.append(str(x) + str(y))
         # 計算1/50000的編號
-        rom_x = 1 + int(((lnglat[0]-73.5) - (x-1)*0.5)/0.25)
-        rom_y = 1 + int(((lnglat[1]-14) - (y-1)*0.5)/0.25)
+        rom_x = 1 + int(((lnglat[0]-75.5) - (x-1)*0.5)/0.25)
+        rom_y = 1 + int(((lnglat[1]-(46/3)) - (y-1)*(1/3))/(1/6))
         if rom_x == 2 and rom_y == 2:
             xy_num += '-I'
         elif rom_x == 2 and rom_y == 1:
