@@ -532,7 +532,7 @@ def dissolve_all_point(map_frames):
     for frame in map_frames:
         each_frame = []
         for p in frame:
-            results = point_in_circle(map_all_point, p[0], p[1], 5)
+            results = point_in_circle(map_all_point, p[0], p[1], 15)
             avg_x = 0
             avg_y = 0
             count = 0

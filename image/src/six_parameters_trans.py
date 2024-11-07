@@ -89,7 +89,9 @@ def get_frame_num(mapframes_trans):
         # 計算1/100000編碼
         lnglat = get_avg(i)
         x = 1 + int((lnglat[0]-75.5)/0.5)
+        # x = 1 + int((lnglat[0]-73.5)/0.5)
         y = 1 + int((lnglat[1]-(46/3))*3)
+        # y = 1 + int((lnglat[1]-(14))*2)
         xy_num = ''
         if x < 10 and y < 10:
             xy_num = '0' + str(x) + '0' + str(y)
@@ -105,7 +107,9 @@ def get_frame_num(mapframes_trans):
             # index_num.append(str(x) + str(y))
         # 計算1/50000的編號
         rom_x = 1 + int(((lnglat[0]-75.5) - (x-1)*0.5)/0.25)
+        # rom_x = 1 + int(((lnglat[0]-73.5) - (x-1)*0.5)/0.25)
         rom_y = 1 + int(((lnglat[1]-(46/3)) - (y-1)*(1/3))/(1/6))
+        # rom_y = 1 + int(((lnglat[1]-(14)) - (y-1)*(0.5))/(0.25))
         if rom_x == 2 and rom_y == 2:
             xy_num += '-I'
         elif rom_x == 2 and rom_y == 1:
