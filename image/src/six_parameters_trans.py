@@ -87,7 +87,7 @@ def get_frame_num(mapframes_trans):
     index_num = []
     for i in mapframes_trans:
         # 計算1/100000編碼
-        lnglat = i[-2]
+        lnglat = get_avg(i)
         x = 1 + int((lnglat[0]-75.5)/0.5)
         # x = 1 + int((lnglat[0]-73.5)/0.5)
         y = 1 + int((lnglat[1]-(46/3))*3)
