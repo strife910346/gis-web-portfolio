@@ -144,7 +144,7 @@ def dissolve_point(point_lst):
     x_y_w_h_add = []
     for i in range(len(point_lst)):
         if i >= 1:
-            if (abs(point_lst[i][0] - point_lst[i-1][0]) < 5) and (abs(point_lst[i][1] - point_lst[i-1][1]) < 5) and (abs(point_lst[i][2] - point_lst[i-1][2]) < 10) and (abs(point_lst[i][3] - point_lst[i-1][3]) < 10):
+            if (abs(point_lst[i][0] - point_lst[i-1][0]) < 10) and (abs(point_lst[i][1] - point_lst[i-1][1]) < 5) and (abs(point_lst[i][2] - point_lst[i-1][2]) < 30) and (abs(point_lst[i][3] - point_lst[i-1][3]) < 10):
                 x_y_w_h_remove.append(point_lst[i].copy())
                 x_y_w_h_remove.append(point_lst[i-1].copy())
                 new_x = int((point_lst[i][0] + point_lst[i-1][0])/2)
@@ -202,7 +202,7 @@ def add_lost_point(point_lst):
     for i in range(len(point_lst)):
         if i >= 1:
             # 計算前後兩個網格差距超過一格的點
-            if (point_lst[i][0] - point_lst[i-1][0] > point_lst[i-1][2]+20 and abs(point_lst[i][2] - point_lst[i-1][2]) < 20 and abs(point_lst[i][3] - point_lst[i-1][3]) < 10):
+            if (point_lst[i][0] - point_lst[i-1][0] > point_lst[i-1][2]+20 and abs(point_lst[i][2] - point_lst[i-1][2]) < 20 and abs(point_lst[i][3] - point_lst[i-1][3]) < 75):
                 # 計算差距幾格
                 divide_cnt = round(
                     (point_lst[i][0] - point_lst[i-1][0])/point_lst[i-1][2])
@@ -211,7 +211,6 @@ def add_lost_point(point_lst):
                     (point_lst[i][0] - point_lst[i-1][0])/(divide_cnt))
                 # 找出缺漏網格點及寬高
                 for a in range(1, divide_cnt):
-
                     if a < divide_cnt-1:
                         add_point.append(
                             [point_lst[i-1][0] + point_lst[i-1][2], point_lst[i-1][1], width, point_lst[i][3]])
@@ -228,7 +227,7 @@ def add_lost_point(point_lst):
                 check_block, (i[0] + i[2]/2, i[1] + i[3]/2), False)
             if check_midpoint > 0 and i[0] != p[0] and i[1] != p[1]:
                 in_x_y_origin.append(i.copy())
-    # 移除重複的補點網格
+    # # 移除重複的補點網格
     for i in in_x_y_origin:
         if i in add_point:
             add_point.remove(i)
@@ -266,7 +265,7 @@ def add_lost_point(point_lst):
 
     for i in add_point:
         point_lst.append(i.copy())
-
+    # print(point_lst)
     return point_lst
 
 
@@ -322,11 +321,30 @@ def overlap_remove(map_frames):
 
     return map_frames
 
-def getAngle(a, b, c):
-    # 取夾角
-    ang = math.degrees(math.atan2(
-        c[1]-b[1], c[0]-b[0]) - math.atan2(a[1]-b[1], a[0]-b[0]))
-    return ang + 360 if ang < 0 else ang
+def uniform_size(map_frames):
+    # 統一網格大小
+    # print(map_frames)
+    for i in range(len(map_frames)):
+        if i > 0:
+            if (map_frames[i][0][0] - map_frames[i-1][1][0]) >20 and (map_frames[i][0][0] - map_frames[i-1][1][0]) < 100 and ((map_frames[i][1][0] - map_frames[i][0][0]) - (map_frames[i-1][1][0] - map_frames[i-1][0][0])) >10:
+                map_frames[i][0][0] = map_frames[i-1][1][0]
+                map_frames[i][3][0] = map_frames[i-1][1][0]
+                map_frames[i][4][0] = map_frames[i-1][1][0]
+    return map_frames
+
+def lost_block(map_frames, max_contour):
+    for i in range(len(map_frames)):
+        if i > 0:
+            if (map_frames[i][0][0] - map_frames[i-1][1][0]) > 100 and abs(map_frames[i][0][1] - map_frames[i-1][1][1]) < 50:
+                print(map_frames[i], map_frames[i-1])
+    return map_frames
+
+
+# def getAngle(a, b, c):
+#     # 取夾角
+#     ang = math.degrees(math.atan2(
+#         c[1]-b[1], c[0]-b[0]) - math.atan2(a[1]-b[1], a[0]-b[0]))
+#     return ang + 360 if ang < 0 else ang
 
 def outer_detection(map_frames, out_contours, max_contour):
     # 範圍外網格辨識
@@ -566,7 +584,7 @@ def output_contours(dst_mean):
     x_y_w_h_sorted = dissolve_point(x_y_w_h_sorted)
     # 執行補點
     x_y_w_h_sorted = add_lost_point(x_y_w_h_sorted)
-    # # 再處理一次共點
+    # 再處理一次共點
     x_y_w_h_sorted = dissolve_point(x_y_w_h_sorted)
     # 再檢測一次是否所有網格都在外框內
     x_y_w_h_sorted, all_area = block_detection(x_y_w_h_sorted, max_contour)
@@ -579,6 +597,10 @@ def output_contours(dst_mean):
         map_frames.append(map_frame)
     # 移除重疊的網格
     map_frames = overlap_remove(map_frames)
+    # 統一網格大小
+    map_frames = uniform_size(map_frames)
+    # 再確認一次缺漏網格並進行補點
+    map_frames = lost_block(map_frames, max_contour)
     # 例外處理
     outer_frames = outer_detection(
         map_frames, out_contours, max_contour)
@@ -596,6 +618,7 @@ def output_contours(dst_mean):
             each_contours_midpt.append(c_midpt)
     # 檢查個網格內是否有其他內容（主要是文字），有則保留該網格，去除無內容網格
     map_frames = inside_frame_detection(map_frames, each_contours_midpt)
+    # 處理共點
     map_frames_4_trans = dissolve_all_point(map_frames)
     return map_frames, map_frames_4_trans
 
