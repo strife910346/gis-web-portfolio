@@ -333,10 +333,33 @@ def uniform_size(map_frames):
     return map_frames
 
 def lost_block(map_frames, max_contour):
+    lost_block = []
     for i in range(len(map_frames)):
         if i > 0:
-            if (map_frames[i][0][0] - map_frames[i-1][1][0]) > 100 and abs(map_frames[i][0][1] - map_frames[i-1][1][1]) < 50:
-                print(map_frames[i], map_frames[i-1])
+            if (map_frames[i][0][0] - map_frames[i-1][1][0]) > ((map_frames[i][1][0] - map_frames[i][0][0])*2-50) and abs(map_frames[i][0][1] - map_frames[i-1][1][1]) < 50:
+                # print(map_frames[i], map_frames[i-1])
+                if (map_frames[i][0][0] - map_frames[i-1][1][0])/(map_frames[i][1][0] - map_frames[i][0][0]) < 10:
+                    block_width = map_frames[i][1][0] - map_frames[i][0][0]
+                    block_x = map_frames[i][1][0]
+                    block_gap = map_frames[i][0][0] - map_frames[i-1][1][0]
+                    block_y = int((map_frames[i][0][1] + map_frames[i-1][1][1])/2)
+                    block_height = int((map_frames[i][2][1] - map_frames[i][1][1])/2 + (map_frames[i-1][2][1] - map_frames[i-1][1][1])/2)
+                    block_count = round(block_gap/block_width)
+                    print(block_width, block_y, block_height, block_gap, block_count)
+                    for i in range(block_count):
+                        if i == block_count:
+                            print()
+                            new_block = [[block_x, block_y], [map_frames[i][0][0], map_frames[i][0][1]], [map_frames[i][3][0], map_frames[i][3][1]],
+                                         [block_x, block_y + block_height] , [block_x, block_y]]
+                        else: 
+                            new_block = [[block_x, block_y], [block_x + block_width, block_y], [block_x + block_width, block_y + block_height],
+                                         [block_x, block_y + block_height] , [block_x, block_y]]
+                            block_x += block_width
+                        lost_block.append(new_block)
+    # 檢測所有補點都在最大範圍框內
+    
+
+
     return map_frames
 
 
@@ -581,11 +604,11 @@ def output_contours(dst_mean):
     # 根據xy座標進行網格順序排序
     x_y_w_h_sorted = xy_sorted(x_y_w_h)
     # 處理網格共點
-    x_y_w_h_sorted = dissolve_point(x_y_w_h_sorted)
+    # x_y_w_h_sorted = dissolve_point(x_y_w_h_sorted)
     # 執行補點
     x_y_w_h_sorted = add_lost_point(x_y_w_h_sorted)
     # 再處理一次共點
-    x_y_w_h_sorted = dissolve_point(x_y_w_h_sorted)
+    # x_y_w_h_sorted = dissolve_point(x_y_w_h_sorted)
     # 再檢測一次是否所有網格都在外框內
     x_y_w_h_sorted, all_area = block_detection(x_y_w_h_sorted, max_contour)
     # 移除與眾數面積差距過大的網格
@@ -621,6 +644,7 @@ def output_contours(dst_mean):
     # 處理共點
     map_frames_4_trans = dissolve_all_point(map_frames)
     return map_frames, map_frames_4_trans
+
 
 
 def inwrite(folder, map_frames, img):

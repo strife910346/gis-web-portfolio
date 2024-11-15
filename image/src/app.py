@@ -42,12 +42,11 @@ def upload_img():
     SRC_PATH = pathlib.Path(__file__).parent.resolve()  # SRC_PATH 值為 '/src'
     # 設定上傳檔案位置，UPLOAD_FOLDER 值為 '/src/static/uploads'
     UPLOAD_FOLDER = os.path.join(SRC_PATH, 'static', 'uploads')
-    print('UPLOAD_FOLDER', UPLOAD_FOLDER);
+    # print('UPLOAD_FOLDER', UPLOAD_FOLDER)
 
     def allowed_file(filename):
         # 檢測檔案格式是否符合設定
         return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
-
     try:
         file = request.files['image']
         file_names = []
