@@ -326,7 +326,8 @@ def uniform_size(map_frames):
     # print(map_frames)
     for i in range(len(map_frames)):
         if i > 0:
-            if (map_frames[i][0][0] - map_frames[i-1][1][0]) >20 and (map_frames[i][0][0] - map_frames[i-1][1][0]) < 100 and ((map_frames[i][1][0] - map_frames[i][0][0]) - (map_frames[i-1][1][0] - map_frames[i-1][0][0])) >10:
+            if (map_frames[i][0][0] - map_frames[i-1][1][0]) > 20 and (map_frames[i][0][0] - map_frames[i-1][1][0]) < 100 and ((map_frames[i][1][0] - map_frames[i][0][0]) - (map_frames[i-1][1][0] - map_frames[i-1][0][0])) >10:
+            # if ((map_frames[i][1][0] - map_frames[i][0][0]) - (map_frames[i-1][1][0] - map_frames[i-1][0][0])) >10 or ((map_frames[i][1][0] - map_frames[i][0][0]) - (map_frames[i-1][1][0] - map_frames[i-1][0][0])) < -10:
                 map_frames[i][0][0] = map_frames[i-1][1][0]
                 map_frames[i][3][0] = map_frames[i-1][1][0]
                 map_frames[i][4][0] = map_frames[i-1][1][0]
@@ -338,14 +339,16 @@ def lost_block(map_frames, max_contour):
         if i > 0:
             if (map_frames[i][0][0] - map_frames[i-1][1][0]) > ((map_frames[i][1][0] - map_frames[i][0][0])*2-50) and abs(map_frames[i][0][1] - map_frames[i-1][1][1]) < 50:
                 # print(map_frames[i], map_frames[i-1])
-                if (map_frames[i][0][0] - map_frames[i-1][1][0])/(map_frames[i][1][0] - map_frames[i][0][0]) < 30:
+                if (map_frames[i][0][0] - map_frames[i-1][1][0])/(map_frames[i][1][0] - map_frames[i][0][0]) < 50:
                     block_width = map_frames[i][1][0] - map_frames[i][0][0]
                     block_x = map_frames[i][1][0]
-                    block_gap = map_frames[i][0][0] - map_frames[i-1][1][0]
+                    block_x_gap = map_frames[i][0][0] - map_frames[i-1][1][0]
+                    block_y_gap = map_frames[i][0][1] - map_frames[i-1][1][1]
                     block_y = int((map_frames[i][0][1] + map_frames[i-1][1][1])/2)
                     block_height = int((map_frames[i][2][1] - map_frames[i][1][1])/2 + (map_frames[i-1][2][1] - map_frames[i-1][1][1])/2)
-                    block_count = round(block_gap/block_width)
-                    print(block_width, block_y, block_height, block_gap, block_count)
+                    block_count = round(block_x_gap/block_width)
+                    block_y_gap = int(block_y_gap/block_count)
+                    # print(block_width, block_y, block_height, block_x_gap, block_count)
                     for i in range(block_count):
                         test_x = 0
                         test_y = 0
@@ -356,30 +359,39 @@ def lost_block(map_frames, max_contour):
                             test_x = int((block_x + map_frames[i][0][0] + map_frames[i][3][0] + block_x)/4)
                             test_y = int((block_y + map_frames[i][0][1] + map_frames[i][3][1] + block_y)/4)
                         else: 
-                            new_block = [[block_x, block_y], [block_x + block_width, block_y], [block_x + block_width, block_y + block_height],
+                            new_block = [[block_x, block_y], [block_x + block_width, block_y + block_y_gap], [block_x + block_width, block_y + block_y_gap + block_height],
                                          [block_x, block_y + block_height] , [block_x, block_y]]
                             block_x += block_width
+                            block_y += block_y_gap
                             test_x = int(block_x + block_width/2)
                             test_y = int(block_y + block_height/2)
                         # 檢測補點是否在最大範圍框內
                         # 用框中心點來檢測
                         lost_test = cv2.pointPolygonTest(max_contour, (test_x, test_y), False)
-                        if lost_test > 0:
+                        new_block_test = 0
+                        if len(lost_block) > 0:
+                            for lb in lost_block:
+                                lb_block = np.array([lb[0], lb[1], lb[2], lb[3]])
+                                lb_block_test = cv2.pointPolygonTest(lb_block, (test_x, test_y), False)
+                                if lb_block_test > 0:
+                                    new_block_test = 1
+                        if lost_test > 0 and new_block_test < 1:
                             lost_block.append(new_block)
     remove_block = []
-    for m in map_frames:
-        map_block = np.array([m[0], m[1], m[2], m[3]])
-        for lb in lost_block:
-            test_x = int((lb[0][0] + lb[1][0])/2)
-            test_y = int((lb[0][1] + lb[3][1])/2)
-            each_block_test = cv2.pointPolygonTest(max_contour, (test_x, test_y), False)
-            if each_block_test <= 0 and (lb not in remove_block):
+    for lb in lost_block:
+        test_x = int((lb[0][0] + lb[1][0])/2)
+        test_y = int((lb[0][1] + lb[3][1])/2)
+        for m in map_frames:
+            map_block = np.array([m[0], m[1], m[2], m[3]])
+            each_block_test = cv2.pointPolygonTest(map_block, (test_x, test_y), False)
+            if each_block_test > 0 and (lb not in remove_block):
                 remove_block.append(lb)
     for i in remove_block:
         lost_block.remove(i)
+    # print(lost_block)
     for i in lost_block:
         map_frames.append(i)
-    # print(lost_block)
+    print(lost_block)
     return map_frames
 
 
@@ -593,7 +605,7 @@ def dissolve_all_point(map_frames):
     for frame in map_frames:
         each_frame = []
         for p in frame:
-            results = point_in_circle(map_all_point, p[0], p[1], 15)
+            results = point_in_circle(map_all_point, p[0], p[1], 25)
             avg_x = 0
             avg_y = 0
             count = 0
@@ -643,7 +655,7 @@ def output_contours(dst_mean):
     # 統一網格大小
     map_frames = uniform_size(map_frames)
     # 再確認一次缺漏網格並進行補點
-    # map_frames = lost_block(map_frames, max_contour)
+    map_frames = lost_block(map_frames, max_contour)
     # 例外處理
     outer_frames = outer_detection(
         map_frames, out_contours, max_contour)
