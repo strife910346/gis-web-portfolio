@@ -25,6 +25,11 @@ $(() => {
     // }
     // 圖片在前面顯示
     const readUrl = (input) => {
+        if ($('.picPoint')) {
+            $('.picPoint').remove()
+        }
+        $('.downloadBtn').hide();
+        $('#map1').hide();
         let reader = new FileReader();
         reader.onload = (e) => {
             // console.log(e.target.result);

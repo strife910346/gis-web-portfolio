@@ -110,6 +110,10 @@ def map_contours(contours, max_contour):
 
     return x_y_w_h, out_contours
 
+def xy_count(pt_lst):
+    for i in range(len(pt_lst)):
+        pt_lst[i].append(i)
+    return pt_lst
 
 def xy_sorted(x_y_w_h):
     # 備份，以利後續把y座標改回來
@@ -313,11 +317,11 @@ def overlap_remove(map_frames):
             if i in map_frames:
                 map_frames.remove(i)
     # 順便對齊前後網格端點
-    for i in range(len(map_frames)):
-        if i > 0:
-            if abs(map_frames[i][0][0] - map_frames[i-1][1][0]) < 10 and abs(map_frames[i][0][1] - map_frames[i-1][1][1]) < 10 and abs(map_frames[i][3][0] - map_frames[i-1][2][0]) < 10 and abs(map_frames[i][3][1] - map_frames[i-1][2][1]) < 10:
-                map_frames[i-1][1] = map_frames[i][0].copy()
-                map_frames[i-1][2] = map_frames[i][3].copy()
+    # for i in range(len(map_frames)):
+    #     if i > 0:
+    #         if abs(map_frames[i][0][0] - map_frames[i-1][1][0]) < 50 and abs(map_frames[i][0][1] - map_frames[i-1][1][1]) < 10 and abs(map_frames[i][3][0] - map_frames[i-1][2][0]) < 10 and abs(map_frames[i][3][1] - map_frames[i-1][2][1]) < 10:
+    #             map_frames[i-1][1] = map_frames[i][0].copy()
+    #             map_frames[i-1][2] = map_frames[i][3].copy()
 
     return map_frames
 
@@ -326,8 +330,7 @@ def uniform_size(map_frames):
     # print(map_frames)
     for i in range(len(map_frames)):
         if i > 0:
-            if (map_frames[i][0][0] - map_frames[i-1][1][0]) > 20 and (map_frames[i][0][0] - map_frames[i-1][1][0]) < 100 and ((map_frames[i][1][0] - map_frames[i][0][0]) - (map_frames[i-1][1][0] - map_frames[i-1][0][0])) >10:
-            # if ((map_frames[i][1][0] - map_frames[i][0][0]) - (map_frames[i-1][1][0] - map_frames[i-1][0][0])) >10 or ((map_frames[i][1][0] - map_frames[i][0][0]) - (map_frames[i-1][1][0] - map_frames[i-1][0][0])) < -10:
+            if (map_frames[i][0][0] - map_frames[i-1][1][0]) >20 and (map_frames[i][0][0] - map_frames[i-1][1][0]) < 100 and ((map_frames[i][1][0] - map_frames[i][0][0]) - (map_frames[i-1][1][0] - map_frames[i-1][0][0])) >30:
                 map_frames[i][0][0] = map_frames[i-1][1][0]
                 map_frames[i][3][0] = map_frames[i-1][1][0]
                 map_frames[i][4][0] = map_frames[i-1][1][0]
@@ -339,7 +342,7 @@ def lost_block(map_frames, max_contour):
         if i > 0:
             if (map_frames[i][0][0] - map_frames[i-1][1][0]) > ((map_frames[i][1][0] - map_frames[i][0][0])*2-50) and abs(map_frames[i][0][1] - map_frames[i-1][1][1]) < 50:
                 # print(map_frames[i], map_frames[i-1])
-                if (map_frames[i][0][0] - map_frames[i-1][1][0])/(map_frames[i][1][0] - map_frames[i][0][0]) < 50:
+                if (map_frames[i][0][0] - map_frames[i-1][1][0])/(map_frames[i][1][0] - map_frames[i][0][0]) < 30:
                     block_width = map_frames[i][1][0] - map_frames[i][0][0]
                     block_x = map_frames[i][1][0]
                     block_x_gap = map_frames[i][0][0] - map_frames[i-1][1][0]
@@ -353,7 +356,6 @@ def lost_block(map_frames, max_contour):
                         test_x = 0
                         test_y = 0
                         if i == block_count:
-                            print()
                             new_block = [[block_x, block_y], [map_frames[i][0][0], map_frames[i][0][1]], [map_frames[i][3][0], map_frames[i][3][1]],
                                          [block_x, block_y + block_height] , [block_x, block_y]]
                             test_x = int((block_x + map_frames[i][0][0] + map_frames[i][3][0] + block_x)/4)
@@ -391,7 +393,6 @@ def lost_block(map_frames, max_contour):
     # print(lost_block)
     for i in lost_block:
         map_frames.append(i)
-    print(lost_block)
     return map_frames
 
 
@@ -599,26 +600,30 @@ def dissolve_all_point(map_frames):
     map_frames_point = map_frames.copy()
     map_all_point = []
     for i in map_frames:
-        for a in i:
-            map_all_point.append(a)
+        if len(i) == 5:
+            for a in i:
+                map_all_point.append(a)
     new_map_frames = []
     for frame in map_frames:
-        each_frame = []
-        for p in frame:
-            results = point_in_circle(map_all_point, p[0], p[1], 25)
-            avg_x = 0
-            avg_y = 0
-            count = 0
-            for i in range(len(results)):
-                if results[i]:
-                    avg_x += map_all_point[i][0]
-                    avg_y += map_all_point[i][1]
-                    count += 1
-            avg_x /= count
-            avg_y /= count
-            if [avg_x, avg_y] not in each_frame:
-                each_frame.append([avg_x, avg_y])
-        new_map_frames.append(each_frame)
+        if len(frame) == 5:
+            each_frame = []
+            for p in frame:
+                results = point_in_circle(map_all_point, p[0], p[1], 10)
+                avg_x = 0
+                avg_y = 0
+                count = 0
+                for i in range(len(results)):
+                    if results[i]:
+                        avg_x += map_all_point[i][0]
+                        avg_y += map_all_point[i][1]
+                        count += 1
+                avg_x /= count
+                avg_y /= count
+                if [avg_x, avg_y] not in each_frame:
+                    each_frame.append([avg_x, avg_y])
+            new_map_frames.append(each_frame)
+        else:
+            new_map_frames.append(frame)
     for i in new_map_frames:
         i.append(i[0])
     # print(new_map_frames)
@@ -636,15 +641,16 @@ def output_contours(dst_mean):
     # 根據xy座標進行網格順序排序
     x_y_w_h_sorted = xy_sorted(x_y_w_h)
     # 處理網格共點
-    # x_y_w_h_sorted = dissolve_point(x_y_w_h_sorted)
+    x_y_w_h_sorted = dissolve_point(x_y_w_h_sorted)
     # 執行補點
     x_y_w_h_sorted = add_lost_point(x_y_w_h_sorted)
-    # 再處理一次共點
-    # x_y_w_h_sorted = dissolve_point(x_y_w_h_sorted)
     # 再檢測一次是否所有網格都在外框內
     x_y_w_h_sorted, all_area = block_detection(x_y_w_h_sorted, max_contour)
     # 移除與眾數面積差距過大的網格
     x_y_w_h_sorted = remove_smaller_bigger(x_y_w_h_sorted, all_area)
+    # 網格排序
+    # x_y_w_h_sorted = xy_count(x_y_w_h_sorted)
+    # x_y_w_h_sorted = xy_sorted(x_y_w_h_sorted)
     # 資料轉換為網格端點
     map_frames = []
     for i in x_y_w_h_sorted:
@@ -653,7 +659,7 @@ def output_contours(dst_mean):
     # 移除重疊的網格
     map_frames = overlap_remove(map_frames)
     # 統一網格大小
-    map_frames = uniform_size(map_frames)
+    # map_frames = uniform_size(map_frames)
     # 再確認一次缺漏網格並進行補點
     map_frames = lost_block(map_frames, max_contour)
     # 例外處理
@@ -673,6 +679,7 @@ def output_contours(dst_mean):
             each_contours_midpt.append(c_midpt)
     # 檢查個網格內是否有其他內容（主要是文字），有則保留該網格，去除無內容網格
     map_frames = inside_frame_detection(map_frames, each_contours_midpt)
+    # map_frames_4_trans = map_frames
     # 處理共點
     map_frames_4_trans = dissolve_all_point(map_frames)
     return map_frames, map_frames_4_trans
