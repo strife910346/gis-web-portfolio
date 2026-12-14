@@ -85,7 +85,6 @@ Recommended test cases:
 | Complete Frame | A complete and closed rectangular frame. |
 | Incomplete Frame | A frame with partially disconnected boundary lines. |
 | Open Frame | A rectangular frame with an open boundary or missing corner. |
-| Complex Background | A map containing rivers or other background features that may interfere with detection. |
 
 These test cases demonstrate the current detection capabilities and limitations.
 

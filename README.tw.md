@@ -89,7 +89,6 @@ Extent 值的計算方式如下：
 | Complete Frame | 完整封閉的矩形圖框 |
 | Incomplete Frame | 部分邊線中斷的圖框 |
 | Open Frame | 邊框未封閉或缺角的圖框 |
-| Complex Background | 包含河流或其他背景線條的地圖 |
 
 透過不同測試案例，可以展示目前系統的辨識能力與技術限制。
 
