@@ -1,6 +1,6 @@
 # Map Frame Identification
 
-[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
+[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.tw.md)
 
 這是一個以 Python 與 OpenCV 開發的地圖圖框自動辨識系統，主要用於從歷史地圖影像中自動偵測矩形網格圖框，並進行缺漏圖框補足、影像座標轉換及 GeoJSON 輸出，以應用於 GIS 相關工作。
 

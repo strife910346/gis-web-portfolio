@@ -1,6 +1,6 @@
 # Map Frame Identification
 
-[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
+[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.tw.md)
 
 A Python-based map frame detection system developed with OpenCV. This project aims to automatically detect rectangular grid frames from historical map images, reconstruct missing grid frames, and convert image coordinates into geographic coordinates for GIS applications.
 

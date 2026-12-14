@@ -1,6 +1,6 @@
 # Map Frame Identification
 
-[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
+[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.tw.md)
 
 このプロジェクトは、PythonとOpenCVを使って、歴史地図の画像から矩形の地図図郭を自動で検出するシステムです。
 
