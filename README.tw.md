@@ -125,9 +125,9 @@ docker run \
 
 | 參數 | 說明 |
 |---|---|
-| `-it` | 以互動模式執行 Container。 |
+| `-it` | 執行 Container。 |
 | `--rm` | Container 結束後自動刪除。 |
-| `-v` | 將本機的原始碼目錄掛載至 Container。 |
+| `-v` | 將系統程式上傳至至 Container。 |
 | `-p 20000:20010` | 將主機的 20000 Port 對應至 Container 的 20010 Port。 |
 
 ## 專案目錄結構
