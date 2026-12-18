@@ -117,6 +117,75 @@ docker run \
   mapframeidentify
 ```
 
+## Web Application Usage
+
+The web application provides an interface for automatic map frame detection, ground control point selection, coordinate transformation, and GIS data visualization.
+
+### Step 1. Launch the Web Application
+
+Run the following command from the project root directory:
+
+```bash
+sudo bash cmd.sh
+```
+
+After the Docker container starts, open the following URL in your web browser:
+
+```text
+http://localhost:20000
+```
+
+### Step 2. Upload an Index Map Image
+
+Click the file selection button and select an index map image.
+
+The uploaded image is displayed on the web page and sent to the Flask backend for automatic map frame detection.
+
+### Step 3. Check the Map Frame Detection Results
+
+The backend uses OpenCV to detect rectangular map frames and extract their image coordinates.
+
+The detected map frames are highlighted with red outlines on the original image, allowing users to visually check the detection results.
+
+### Step 4. Set Ground Control Points (GCPs)
+
+Select three ground control points on the displayed image and enter the corresponding geographic coordinates for each point.
+
+- X: Longitude
+- Y: Latitude
+
+Example:
+
+| Control Point | Longitude (X) | Latitude (Y) |
+|---|---:|---:|
+| Point 1 | 108 | 22 |
+| Point 2 | 112 | 22 |
+| Point 3 | 110 | 18 |
+
+The three control points must not be collinear.
+
+### Step 5. Perform Affine Transformation
+
+After setting the three control points, click the submit button to start the coordinate transformation.
+
+The backend calculates the six affine transformation parameters using the corresponding image coordinates and geographic coordinates.
+
+All detected map frame coordinates are then transformed from image coordinates into geographic coordinates.
+
+### Step 6. Generate GeoJSON Data
+
+The transformed map frames are converted into vector polygon data and returned in GeoJSON FeatureCollection format through the backend API.
+
+The generated GeoJSON data can be used in GIS applications and other web mapping systems.
+
+### Step 7. Visualize the Results on a Web Map
+
+The generated GeoJSON data is displayed on an interactive web map using Leaflet.
+
+Users can compare the transformed map frames with the geographic basemap and visually check their spatial alignment.
+
+This workflow enables historical index map images to be converted into geographic vector data through a web-based interface.
+
 ### Docker Configuration
 
 | Option | Description |
