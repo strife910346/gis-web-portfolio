@@ -140,12 +140,15 @@ http://localhost:20000
 Click the file selection button and select an index map image.
 
 The uploaded image is displayed on the web page and sent to the Flask backend for automatic map frame detection.
+![Image Upload](docs/system_img/02.png)
 
 ### Step 3. Check the Map Frame Detection Results
 
 The backend uses OpenCV to detect rectangular map frames and extract their image coordinates.
 
 The detected map frames are highlighted with red outlines on the original image, allowing users to visually check the detection results.
+
+![Check Frame](docs/system_img/03.png)
 
 ### Step 4. Set Ground Control Points (GCPs)
 
@@ -163,6 +166,8 @@ Example:
 | Point 3 | 110 | 18 |
 
 The three control points must not be collinear.
+
+![Set Point](docs/system_img/04.png)
 
 ### Step 5. Perform Affine Transformation
 
@@ -185,6 +190,8 @@ The generated GeoJSON data is displayed on an interactive web map using Leaflet.
 Users can compare the transformed map frames with the geographic basemap and visually check their spatial alignment.
 
 This workflow enables historical index map images to be converted into geographic vector data through a web-based interface.
+
+![Results](docs/system_img/07.png)
 
 ### Docker Configuration
 
