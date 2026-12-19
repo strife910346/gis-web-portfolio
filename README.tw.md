@@ -121,6 +121,81 @@ docker run \
   mapframeidentify
 ```
 
+## 系統網頁操作流程
+
+本系統提供網頁操作介面，使用者可以透過網頁完成地圖圖框自動辨識、地理控制點設定、座標轉換及 GIS 資料視覺化。
+
+### Step 1. 啟動 Web Application
+
+於專案根目錄執行以下指令：
+
+```bash
+sudo bash cmd.sh
+```
+
+待 Docker Container 啟動完成後，透過瀏覽器開啟以下網址：
+
+```text
+http://localhost:20000
+```
+
+### Step 2. 上傳索引地圖影像
+
+點擊檔案選擇按鈕，選擇欲進行辨識的索引地圖（Index Map）影像。
+
+上傳後的影像將顯示於網頁介面，並傳送至 Flask 後端進行自動圖框辨識。
+
+![Image Upload](docs/system_img/02.png)
+
+### Step 3. 確認圖框辨識結果
+
+後端透過 OpenCV 進行矩形圖框辨識，並取得各圖框的影像座標。
+
+辨識完成後，系統將以紅色框線標示原始影像中的辨識結果，供使用者確認圖框辨識情形。
+
+![Check Frame](docs/system_img/03.png)
+
+### Step 4. 設定地理控制點（GCP）
+
+於影像上選擇三個地理控制點，並分別輸入各控制點所對應的地理座標。
+
+- X：經度（Longitude）
+- Y：緯度（Latitude）
+
+輸入範例：
+
+| 控制點 | 經度（X） | 緯度（Y） |
+|---|---:|---:|
+| Point 1 | 108 | 22 |
+| Point 2 | 112 | 22 |
+| Point 3 | 110 | 18 |
+
+三個控制點必須為非共線點，才能進行六參數仿射轉換。
+
+![Set Point](docs/system_img/04.png)
+
+### Step 5. 執行六參數仿射轉換
+
+完成三組控制點設定後，點擊送出按鈕進行座標轉換。
+
+後端根據影像座標與地理座標的對應關係，計算六參數仿射轉換係數，並將所有已辨識圖框的影像座標轉換為地理座標。
+
+### Step 6. 產生 GeoJSON 向量圖資
+
+將完成座標轉換的圖框建構為多邊形（Polygon）向量圖資，並透過後端 API 回傳 GeoJSON FeatureCollection 格式資料。
+
+產生的 GeoJSON 資料可供 GIS 軟體或其他 Web GIS 系統使用。
+
+### Step 7. Web GIS 圖資視覺化
+
+透過 Leaflet 將產生的 GeoJSON 向量圖資套疊於網頁底圖。
+
+使用者可以比較轉換後的圖框與地理底圖，初步確認座標轉換結果及空間位置的正確性。
+
+透過上述操作流程，可將歷史索引地圖影像轉換為具有地理座標資訊的向量圖資。
+
+![Results](docs/system_img/07.png)
+
 ### Docker 參數說明
 
 | 參數 | 說明 |
