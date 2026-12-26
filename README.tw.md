@@ -139,6 +139,8 @@ sudo bash cmd.sh
 http://localhost:20000
 ```
 
+![Image Upload](docs/system_img/01.png)
+
 ### Step 2. 上傳索引地圖影像
 
 點擊檔案選擇按鈕，選擇欲進行辨識的索引地圖（Index Map）影像。
@@ -179,6 +181,8 @@ http://localhost:20000
 完成三組控制點設定後，點擊送出按鈕進行座標轉換。
 
 後端根據影像座標與地理座標的對應關係，計算六參數仿射轉換係數，並將所有已辨識圖框的影像座標轉換為地理座標。
+
+![Set Point](docs/system_img/05.png)
 
 ### Step 6. 產生 GeoJSON 向量圖資
 

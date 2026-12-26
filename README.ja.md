@@ -141,6 +141,8 @@ Dockerコンテナが起動した後、ブラウザで以下のURLにアクセ�
 http://localhost:20000
 ```
 
+![Image Upload](docs/system_img/01.png)
+
 ### Step 2. 索引図の画像をアップロード
 
 ファイル選択ボタンをクリックして、索引図（Index Map）の画像を選択します。
@@ -183,6 +185,8 @@ http://localhost:20000
 バックエンドでは、画像座標と地理座標を使って、アフィン変換の6つのパラメータを計算します。
 
 その後、検出されたすべての図郭の画像座標を地理座標に変換します。
+
+![Set Point](docs/system_img/05.png)
 
 ### Step 6. GeoJSONデータの生成
 

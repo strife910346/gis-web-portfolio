@@ -1,104 +1,142 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>mapframeidentify</title>
-    <!-- JQ -->
-    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
-    <script src="https://code.jquery.com/ui/1.13.3/jquery-ui.js"></script>
-    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.3/themes/base/jquery-ui.css">
-
-    <!-- BS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-    <!-- axios -->
-    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
-    <!-- openlayers -->
-    <script src="https://cdn.jsdelivr.net/npm/ol@v10.1.0/dist/ol.js"></script>
+    <title>MapFrame Identify | 地圖圖框辨識</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v10.1.0/ol.css">
-    <!-- 網頁js -->
-    <script src="/js/image_upload.js"></script>
-    <style>
-        .code {
-            font-family: Inconsolata, sans-serif;
-        }
-
-        html {
-            overflow: -moz-scrollbars-vertical;
-            overflow-y: scroll;
-        }
-
-        .container {
-            padding: 10px;
-            width: 80%;
-            max-width: none;
-        }
-
-        th {
-            background-color: #d9edf7;
-        }
-
-        tr:nth-child(even) {
-            background-color: #dff0d8;
-        }
-
-        tr:nth-child(odd) {
-            background-color: #fcf8e3;
-        }
-
-        .card {
-            width: 100%;
-            margin-bottom: 20px;
-        }
-
-        img {
-            width: 100%;
-        }
-
-        .map {
-            /* configure the size of the map */
-            width: 1000px;
-            height: 1000px;
-            display: none;
-        }
-
-        .dialogButtons {
-            text-align: right;
-        }
-
-        .picPoint {
-            background: black;
-            position: absolute;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/style.css">
+    <script defer src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/ol@v10.1.0/dist/ol.js"></script>
+    <script defer src="/js/image_upload.js"></script>
 </head>
-
 <body>
-    <div class="container">
-        <h1>index-map transform</h1>
-        <div class="card" id="inputImg">
-            <div class="card-header bg-info bg-gradient">上傳圖片</div>
-            <input type="file" id="index_map" data-target="index_map" accept="image/*" accept=".png, .jpg, .jpeg" />
-        </div>
-        <div class="card">
-            <div class="card-header bg-info bg-gradient">結果</div>
-            <div class="card-body">
-                <div id="transResult"></div>
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <span class="brand-icon" aria-hidden="true">⌖</span>
+                <div><h1>MapFrame Identify</h1><p>地圖圖框辨識與地理座標轉換</p></div>
             </div>
-            <div id="map1" class="map"></div>
-            <button class="downloadBtn" style="display: none;">Download File</button>
-            <!-- <div id="map2" class="map"></div> -->
+            <nav class="steps" aria-label="操作流程">
+                <ol>
+                    <li data-step="upload" aria-current="step"><span>1</span>上傳影像</li>
+                    <li data-step="recognize"><span>2</span>圖框辨識</li>
+                    <li data-step="points"><span>3</span>控制點</li>
+                    <li data-step="map"><span>4</span>座標轉換</li>
+                </ol>
+            </nav>
         </div>
-    </div>
-    <div id="dialog">
-        <label for="name">請輸入經度（X）:</label>
-        <input type="text" id="lng" name="coordinate" size="10" />
-        <label for="name">請輸入緯度（Y）:</label>
-        <input type="text" id="lat" name="coordinate" size="10" />
-    </div>
+    </header>
 
+    <main class="workspace">
+        <section class="card upload-card" aria-labelledby="uploadTitle">
+            <div>
+                <h2 id="uploadTitle">上傳地圖影像</h2>
+                <p class="muted">選擇要進行圖框辨識的圖片。</p>
+            </div>
+            <div class="file-control">
+                <label class="file-label" for="index_map">選擇圖片</label>
+                <input type="file" id="index_map" data-target="index_map" accept="image/*">
+                <span id="fileName" class="file-name">尚未選擇檔案</span>
+            </div>
+        </section>
+
+        <div id="appStatus" class="notice" role="status" aria-live="polite">
+            <span id="statusSpinner" class="spinner" hidden aria-hidden="true"></span>
+            <div><strong id="statusTitle">等待上傳圖片</strong><p id="statusText">上傳後即可檢閱原始影像與辨識結果。</p></div>
+        </div>
+        <div id="appError" class="notice error-notice" role="alert" hidden></div>
+
+        <section class="card comparison-card" aria-labelledby="comparisonTitle">
+            <div class="section-heading">
+                <div>
+                    <h2 id="comparisonTitle">影像比較</h2>
+                    <p class="muted">兩側影像同步縮放和拖曳</p>
+                </div>
+                <div class="zoom-controls" aria-label="同步縮放">
+                    <button id="zoomOut" class="icon-button" type="button" aria-label="縮小" title="縮小" disabled>−</button>
+                    <output id="zoomLevel" aria-label="相對於適合視窗的縮放比例">100%</output>
+                    <button id="zoomIn" class="icon-button" type="button" aria-label="放大" title="放大" disabled>+</button>
+                    <button id="zoomReset" class="btn btn-secondary" type="button" disabled>最適大小</button>
+                </div>
+            </div>
+            <div id="pickHint" class="pick-hint" hidden>
+                <span class="hint-symbol" aria-hidden="true">⌖</span>
+                <div><strong>請在「辨識結果」影像點選控制點</strong><p>點選已知經緯度的位置，輸入對應的座標。至少需要 3 組控制點，建議分散選取。</p></div>
+            </div>
+            <div class="comparison-grid">
+                <section id="inputImg" class="image-panel" aria-labelledby="originalTitle">
+                    <div class="panel-heading"><h3 id="originalTitle">原始影像</h3><span>僅供比對</span></div>
+                    <div id="originalViewport" class="image-viewport" aria-label="原始影像檢閱區">
+                        <div id="originalEmpty" class="empty-state"><span aria-hidden="true">▧</span><p>等待原始影像</p></div>
+                        <div id="originalStage" class="image-stage" hidden>
+                            <img id="previewImg" alt="上傳的原始地圖" draggable="false">
+                        </div>
+                    </div>
+                    <div class="panel-footer"><span id="originalSize">—</span><span>滾輪縮放 · 拖曳平移</span></div>
+                </section>
+                <section class="image-panel result-panel" aria-labelledby="resultTitle">
+                    <div class="panel-heading"><h3 id="resultTitle">辨識結果</h3><span id="resultMode">等待辨識</span></div>
+                    <div id="transResult">
+                        <div id="resultViewport" class="image-viewport" aria-label="辨識結果及控制點選取區">
+                            <div id="resultEmpty" class="empty-state"><span aria-hidden="true">⌖</span><p>等待辨識結果</p></div>
+                            <div id="resultStage" class="image-stage" hidden>
+                                <img id="resultImg" alt="圖框辨識後的地圖" draggable="false">
+                                <div id="pointLayer" class="point-layer" aria-hidden="true"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-footer"><span id="resultSize">—</span><span>點選新增 · 拖曳平移</span></div>
+                </section>
+            </div>
+            <p id="sizeWarning" class="warning-note" hidden>原始與結果影像的解析度不同。同步檢閱依相對位置進行；控制點以辨識結果的原始像素座標為準。</p>
+        </section>
+
+        <section class="card points-card" aria-labelledby="pointsTitle">
+            <div class="section-heading">
+                <div><h2 id="pointsTitle">地理控制點 <span class="english-label">GCP</span></h2><p class="muted">選取已知經緯度的位置，建立像素與地理座標的對應。</p></div>
+                <button id="resetPoints" class="btn btn-danger-outline" type="button" disabled>重置控制點</button>
+            </div>
+            <div class="progress-summary"><strong id="pointCount" aria-live="polite">0 / 3 組</strong><span id="pointStatus">尚需 3 組控制點</span></div>
+            <progress id="pointProgress" value="0" max="3" aria-label="控制點最低數量進度"></progress>
+            <div class="table-wrap">
+                <table id="pointTable">
+                    <thead><tr><th scope="col">編號</th><th scope="col">像素 X</th><th scope="col">像素 Y</th><th scope="col">經度 (X)</th><th scope="col">緯度 (Y)</th><th scope="col">操作</th></tr></thead>
+                    <tbody id="pointRows"><tr><td colspan="6" class="table-empty">尚未新增控制點</td></tr></tbody>
+                </table>
+            </div>
+            <div id="lnglatInput" class="points-actions">
+                <span id="pointHelp" class="muted">至少新增 3 組控制點後才能送出。</span>
+                <button id="lnglatInputBtn" class="btn btn-primary" type="button" disabled>執行座標轉換 <span aria-hidden="true">→</span></button>
+            </div>
+        </section>
+
+        <section class="card map-card" aria-labelledby="mapTitle">
+            <div class="section-heading">
+                <div><h2 id="mapTitle">地理座標轉換結果</h2><p class="muted">檢查圖幅與地圖的套疊情形，再下載 GeoJSON。</p></div>
+                <button class="downloadBtn btn btn-primary" type="button" hidden>下載 GeoJSON</button>
+            </div>
+            <div id="mapEmpty" class="map-empty"><span aria-hidden="true">⌖</span><p>完成座標轉換後顯示地圖</p></div>
+            <div id="map1" class="map" aria-label="地理座標轉換結果地圖" hidden></div>
+        </section>
+    </main>
+
+    <dialog id="dialog" aria-labelledby="dialogTitle">
+        <form id="coordinateForm" novalidate>
+            <div class="dialog-header"><h2 id="dialogTitle">新增地理控制點</h2><button id="dialogClose" class="close-button" type="button" aria-label="關閉">×</button></div>
+            <div class="dialog-body">
+                <p class="muted">請輸入剛才點選位置對應的地理座標。</p>
+                <div class="pixel-summary" id="dialogPixel"></div>
+                <label for="lng">經度 Longitude (X)</label>
+                <input type="text" inputmode="decimal" id="lng" name="coordinate" placeholder="例如 120.500000" autocomplete="off" aria-describedby="lngHelp" required>
+                <small id="lngHelp">有效範圍：−180 至 180</small>
+                <label for="lat">緯度 Latitude (Y)</label>
+                <input type="text" inputmode="decimal" id="lat" name="coordinate" placeholder="例如 23.620000" autocomplete="off" aria-describedby="latHelp" required>
+                <small id="latHelp">有效範圍：−90 至 90</small>
+                <p id="dialogError" class="field-error" role="alert" hidden></p>
+            </div>
+            <div class="dialogButtons"><button id="dialogCancel" class="btn btn-secondary" type="button">取消</button><button class="btn btn-primary" type="submit">確認控制點</button></div>
+        </form>
+    </dialog>
 </body>
-
 </html>

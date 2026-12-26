@@ -134,6 +134,7 @@ After the Docker container starts, open the following URL in your web browser:
 ```text
 http://localhost:20000
 ```
+![Image Upload](docs/system_img/01.png)
 
 ### Step 2. Upload an Index Map Image
 
@@ -176,6 +177,8 @@ After setting the three control points, click the submit button to start the coo
 The backend calculates the six affine transformation parameters using the corresponding image coordinates and geographic coordinates.
 
 All detected map frame coordinates are then transformed from image coordinates into geographic coordinates.
+
+![Set Point](docs/system_img/05.png)
 
 ### Step 6. Generate GeoJSON Data
 
